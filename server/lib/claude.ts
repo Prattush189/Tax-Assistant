@@ -1,4 +1,9 @@
 /**
+ * RETIRED 2026-12-07 (no Anthropic API credit left): CLAUDE_RETIRED keeps
+ * isClaudeActive() false, so every caller below runs its Gemini path.
+ * CLAUDE_RETIRED=0 in the env brings it back. What follows describes how
+ * it worked while it ran.
+ *
  * Claude backend for every AI feature except tax chat (Gemini only,
  * since 2026-11-13: an Opus answer cost ~185 credits against a 25-credit
  * Free trial): notices, deeds, ledger scrutiny and reading, bank
@@ -95,14 +100,22 @@ let creditsExhaustedAt: string | null = (() => {
     return null;
   }
 })();
-if (creditsExhaustedAt) setLaunchOfferEarlyEnd(creditsExhaustedAt);
+/** Claude is retired (2026-12-07, owner: no Anthropic API credit left):
+ *  every feature runs on Gemini and nothing calls Anthropic, whatever the
+ *  key, the admin switch or the offer say. The code stays so it can come
+ *  back: set CLAUDE_RETIRED=0 in the env (and top up the credits). */
+export const CLAUDE_RETIRED = process.env.CLAUDE_RETIRED !== '0';
+if (CLAUDE_RETIRED) console.log('[claude] retired — every AI feature runs on Gemini.');
 
-/** True when work should try Claude first: key set, admin switch on, and
- *  the launch offer live. Claude runs only for the offer (12 Nov - 12 Dec
- *  2026, or until the credits run out); after it every feature is on
- *  Gemini at normal prices, with no deploy. */
+// Retired, the launch offer runs its full term (to 12 Dec) on Gemini
+// (owner, 2026-12-07: "Keep offer to 12 Dec"), even if a credits-used-up
+// end was recorded before. Only a live Claude ends it early.
+if (creditsExhaustedAt && !CLAUDE_RETIRED) setLaunchOfferEarlyEnd(creditsExhaustedAt);
+
+/** True when work should try Claude first: not retired, key set, admin
+ *  switch on, and the launch offer live. */
 export function isClaudeActive(): boolean {
-  return claudeConfigured && enabled && launchOfferActive();
+  return !CLAUDE_RETIRED && claudeConfigured && enabled && launchOfferActive();
 }
 
 export function setClaudeEnabled(on: boolean): void {
@@ -137,11 +150,11 @@ function markCreditsExhausted(): void {
 }
 
 export function getClaudeConfig(): {
-  enabled: boolean; configured: boolean; active: boolean; model: string; fastModel: string; bestModel: string;
+  retired: boolean; enabled: boolean; configured: boolean; active: boolean; model: string; fastModel: string; bestModel: string;
   offerActive: boolean; offerEndsAt: string; creditsExhaustedAt: string | null;
 } {
   return {
-    enabled, configured: claudeConfigured, active: isClaudeActive(), model: CLAUDE_MODEL, fastModel: CLAUDE_MODEL_FAST, bestModel: CLAUDE_MODEL_BEST,
+    retired: CLAUDE_RETIRED, enabled, configured: claudeConfigured, active: isClaudeActive(), model: CLAUDE_MODEL, fastModel: CLAUDE_MODEL_FAST, bestModel: CLAUDE_MODEL_BEST,
     offerActive: launchOfferActive(), offerEndsAt: launchOfferEndsAt(), creditsExhaustedAt,
   };
 }

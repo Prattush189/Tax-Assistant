@@ -2193,7 +2193,7 @@ router.post(
         // Most agreeing running balances wins; a tie goes to the first
         // (grid) reading.
         const kept = reads.reduce((best, r) => (r.agreement.agreeing > best.agreement.agreeing ? r : best));
-        console.log(`[ledger-scrutiny] ${CLAUDE_MODEL_BEST} reading(s): ${reads.map(r => `${r.tag} ${r.agreement.agreeing}/${r.agreement.checkpoints} balances agree`).join(', ')} → kept ${kept.tag}${reconciles(kept.agreement) ? '' : ' (does NOT reconcile)'}`);
+        console.log(`[ledger-scrutiny] ${isClaudeActive() ? CLAUDE_MODEL_BEST : 'Gemini'} reading(s):${reads.map(r => `${r.tag} ${r.agreement.agreeing}/${r.agreement.checkpoints} balances agree`).join(', ')} → kept ${kept.tag}${reconciles(kept.agreement) ? '' : ' (does NOT reconcile)'}`);
         extracted = kept.ledger;
         const chunkResults = kept.chunkResults;
         rawJson = JSON.stringify(extracted);
@@ -2570,7 +2570,6 @@ router.post(
     if (!req.user) { res.status(401).json({ error: 'Auth required' }); return; }
     const quota = enforceQuota(req, res);
     if (!quota.ok) return;
-    if (!isClaudeActive()) { res.status(503).json({ error: 'AI column mapping is unavailable.' }); return; }
     let sample: { header?: unknown[]; rows?: unknown[][]; columnCount?: number };
     try { sample = JSON.parse(String(req.body?.sample ?? '')); } catch { res.status(400).json({ error: 'sample must be JSON' }); return; }
     const n = Number(sample.columnCount);
@@ -2622,26 +2621,32 @@ router.post(
       }
     }
 
+    // Gemini T2 → T1 (Claude first only if it is ever revived). Every
+    // attempt is billed, a failed one as 'failed'.
     const t0 = Date.now();
+    const userId = req.user.id;
     try {
-      const r = await claudeComplete([{ role: 'user', content: MAPPING_PROMPT(header, rows, n) }],
-        { model: CLAUDE_MODEL_BEST, maxTokens: 4_000, effort: 'medium', timeoutMs: 120_000 });
-      try {
-        usageRepo.logWithBilling(clientIp, req.user.id, quota.billingUserId, r.inputTokens, r.outputTokens, costForModel(r.model, r.inputTokens, r.outputTokens), false, r.model, false, 'ledger_extract', 0, 'success', 0, Date.now() - t0);
-      } catch (e) { console.error('[ledger-scrutiny] mapping cost log failed', e); }
-      const roles = (JSON.parse(/\{[\s\S]*\}/.exec(r.text)?.[0] ?? '{}') as { roles?: unknown }).roles;
+      const r = await callGeminiJson<{ roles?: unknown }>([{ role: 'user', content: MAPPING_PROMPT(header, rows, n) }], {
+        maxTokens: 4_000,
+        primaryModel: GEMINI_CHAT_MODEL_T2,
+        fallbackModels: [GEMINI_CHAT_MODEL_T1],
+        retryParseFailures: true,
+        claude: 'smart',
+        recordAttempt: ({ failed, inputTokens, outputTokens, model }) => {
+          try {
+            usageRepo.logWithBilling(clientIp, userId, quota.billingUserId, inputTokens, outputTokens, costForModel(model, inputTokens, outputTokens), false, model, false, 'ledger_extract', 0, failed ? 'failed' : 'success', 0, failed ? 0 : Date.now() - t0);
+          } catch (e) { console.error('[ledger-scrutiny] mapping cost log failed', e); }
+        },
+      });
+      const roles = r.data?.roles;
       if (!Array.isArray(roles) || roles.length !== n || !roles.every(x => (LEDGER_ROLES as readonly unknown[]).includes(x))) {
-        console.warn(`[ledger-scrutiny] AI mapping unusable: ${r.text.slice(0, 200)}`);
+        console.warn(`[ledger-scrutiny] AI mapping unusable: ${JSON.stringify(r.data).slice(0, 200)}`);
         res.status(422).json({ error: 'The AI column mapping was unusable.', filed });
         return;
       }
-      console.log(`[ledger-scrutiny] AI mapping (${r.model}, ${Date.now() - t0}ms): ${JSON.stringify(roles)}`);
+      console.log(`[ledger-scrutiny] AI mapping (${r.modelUsed}, ${Date.now() - t0}ms): ${JSON.stringify(roles)}`);
       res.json({ roles, filed });
     } catch (err) {
-      const u = (err as { claudeUsage?: ClaudeCompletion }).claudeUsage;
-      if (u) {
-        try { usageRepo.logWithBilling(clientIp, req.user.id, quota.billingUserId, u.inputTokens, u.outputTokens, costForModel(u.model, u.inputTokens, u.outputTokens), false, u.model, false, 'ledger_extract', 0, 'failed', 0, 0); } catch { /* logged best-effort */ }
-      }
       console.warn(`[ledger-scrutiny] AI mapping failed: ${(err as Error).message?.slice(0, 200)}`);
       res.status(502).json({ error: 'AI column mapping failed.', filed });
     }

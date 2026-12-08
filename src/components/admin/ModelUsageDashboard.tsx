@@ -271,7 +271,8 @@ export function ModelUsageDashboard() {
                 claude.active ? 'text-emerald-700 bg-emerald-100 dark:text-emerald-400 dark:bg-emerald-900/30'
                   : 'text-gray-600 bg-gray-200 dark:text-gray-300 dark:bg-gray-700',
               )}>
-                {claude.active ? `ON UNTIL ${claude.offerEndsAt ? new Date(Date.parse(claude.offerEndsAt) - 1).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }).toUpperCase() : 'OFFER END'}`
+                {claude.retired ? 'RETIRED — GEMINI ONLY'
+                  : claude.active ? `ON UNTIL ${claude.offerEndsAt ? new Date(Date.parse(claude.offerEndsAt) - 1).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }).toUpperCase() : 'OFFER END'}`
                   : !claude.configured ? 'NO API KEY — GEMINI ONLY'
                   : claude.creditsExhaustedAt ? `CREDITS USED UP ${new Date(claude.creditsExhaustedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }).toUpperCase()} — GEMINI ONLY`
                   : claude.offerActive === false ? 'OFFER ENDED — GEMINI ONLY'
@@ -456,17 +457,19 @@ export function ModelUsageDashboard() {
                 Any failure falls back to Gemini key 1. Tax chat always runs on Gemini. Off: everything runs on Gemini (the offer's 50% still applies until it ends).
                 Claude switches itself off when the offer ends or the Claude credits run out.
               </p>
-              {!claude.configured && (
+              {claude.retired ? (
+                <p className="text-[11px] text-red-500 mt-1">Claude is retired (no API credit left): every feature runs on Gemini and this switch does nothing. CLAUDE_RETIRED=0 in the server env brings it back.</p>
+              ) : !claude.configured && (
                 <p className="text-[11px] text-red-500 mt-1">ANTHROPIC_API_KEY is not set on the server — Gemini is used regardless.</p>
               )}
             </div>
             <button
               type="button"
               role="switch"
-              aria-checked={claude.enabled}
+              aria-checked={claude.enabled && !claude.retired}
               aria-label="Use Claude for AI features other than chat"
               onClick={toggleClaude}
-              disabled={savingClaude}
+              disabled={savingClaude || claude.retired}
               className={cn(
                 'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-50',
                 claude.enabled ? 'bg-emerald-500' : 'bg-gray-300 dark:bg-gray-700',

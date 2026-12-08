@@ -1917,6 +1917,8 @@ export async function adminSetActiveKey(keyIndex: number): Promise<GeminiConfig>
 // ── Admin Claude routing (books + notices, Gemini key 1 fallback) ─────
 
 export interface ClaudeConfig {
+  /** Claude retired (no API credit): Gemini only, the switch does nothing. */
+  retired?: boolean;
   enabled: boolean;
   configured: boolean;
   active: boolean;
