@@ -1,14 +1,12 @@
 /**
- * RETIRED 2026-12-07 (no Anthropic API credit left): CLAUDE_RETIRED keeps
- * isClaudeActive() false, so every caller below runs its Gemini path.
- * CLAUDE_RETIRED=0 in the env brings it back. What follows describes how
- * it worked while it ran.
- *
  * Claude backend for every AI feature except tax chat (Gemini only,
- * since 2026-11-13: an Opus answer cost ~185 credits against a 25-credit
- * Free trial): notices, deeds, ledger scrutiny and reading, bank
+ * since 2026-11-13): notices, deeds, ledger scrutiny and reading, bank
  * statements (reading and classifying), document extraction, financial
- * mapping, CMA narrative, notification summaries.
+ * mapping, CMA narrative, notification summaries, style profiles.
+ *
+ * Since 2026-12-15 every tier is Haiku 5.5 (owner: "use Haiku 5.5 +
+ * Claude search and switch all except chat to haiku 5.5"). Sonnet ran
+ * 2026-11-13 to 12-07, then Claude was retired for a week (no credit).
  *
  * Routing rule, applied by the callers: when the admin switch is ON and
  * ANTHROPIC_API_KEY is set, Claude is tried first; if it fails before
@@ -19,37 +17,35 @@
  * (since 2026-11-12). Calls can pass their own search settings (notices
  * limit it to official and judgment sites) or `webSearch: false`.
  *
- * Claude runs only during the launch offer (launchOffer.ts: 12 Nov - 12
- * Dec 2026), where users pay half the Gemini price for it. If Anthropic
- * reports the credit balance used up, the offer ends at that moment
- * (persisted in app_config 'claude_credits_exhausted_at') and every
- * feature is back on Gemini at normal prices. The admin switch
- * (app_config 'claude_enabled', default ON, Model Usage tab) can also
- * turn Claude off sooner; the discount then still applies to Gemini.
+ * Claude no longer depends on the launch offer (it ended 12 Dec 2026):
+ * outside it a Claude call is charged at its own weights (modelWeights).
+ * If Anthropic reports the credit balance used up, Claude switches itself
+ * off (app_config 'claude_credits_exhausted_at') and every feature runs
+ * on Gemini; flipping the admin switch (app_config 'claude_enabled',
+ * Model Usage tab) clears that once the credits are topped up.
+ * CLAUDE_RETIRED=1 in the env turns Claude off outright.
  */
 
 import Anthropic from '@anthropic-ai/sdk';
 import type { ChatCompletionMessageParam } from 'openai/resources/chat/completions';
 import db from '../db/index.js';
 import { costForClaude, CLAUDE_WEB_SEARCH_USD } from './claudePricing.js';
-import { launchOfferActive, launchOfferEndsAt, setLaunchOfferEarlyEnd } from './launchOffer.js';
+import { launchOfferActive, launchOfferEndsAt } from './launchOffer.js';
 
-// All three tiers are Sonnet 5.5 since 2026-11-13 (owner: "use sonnet
-// with search for now instead of opus"; Opus 5.5 ran 2026-11-12/13).
-// Opus is meant only for features where Gemini matches or beats Sonnet.
-// The tiers stay separate so any one can move by env alone.
+// Every tier is Haiku 5.5 since 2026-12-15 (owner's call). The tiers stay
+// separate so any one can move by env alone. Known Haiku weak spots from
+// the 2026-10 bake-offs: scanned ledgers (broke on a 270-row one, Sonnet
+// got every row) and no-rule ledger transcription (Opus was the only
+// model exact on all 7 test ledgers) — the balance checks, side repair
+// and Gemini fallback still run behind it.
 /** Judgment work: ledger scrutiny observations, scanned ledgers, deeds. */
-export const CLAUDE_MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-5-5';
+export const CLAUDE_MODEL = process.env.CLAUDE_MODEL || 'claude-haiku-5-5';
 /** Mechanical work: statement and document reads, financial mapping, CMA
  *  narrative, and notice drafting (chatProvider's economy calls). */
-export const CLAUDE_MODEL_FAST = process.env.CLAUDE_MODEL_FAST || 'claude-sonnet-5-5';
+export const CLAUDE_MODEL_FAST = process.env.CLAUDE_MODEL_FAST || 'claude-haiku-5-5';
 /** Reading a ledger no software rule maps (rows → TSV, column roles).
- *  Every row has to be right: in a 2026-10-30 bake-off on 7 ledgers only
- *  Opus copied every row exactly (two runs out of two); Sonnet and Haiku
- *  dropped, flipped or misread rows on 3-5 of them. Sonnet for now on
- *  the owner's call; the balance checks and side repair still run.
  *  CLAUDE_MODEL_BEST=claude-opus-5-5 restores Opus here. */
-export const CLAUDE_MODEL_BEST = process.env.CLAUDE_MODEL_BEST || 'claude-sonnet-5-5';
+export const CLAUDE_MODEL_BEST = process.env.CLAUDE_MODEL_BEST || 'claude-haiku-5-5';
 
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY ?? '';
 export const claudeConfigured = !!ANTHROPIC_API_KEY;
@@ -79,6 +75,7 @@ const cfgSetStmt = db.prepare(`
   VALUES (?, ?, datetime('now', '+5 hours', '+30 minutes'))
   ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
 `);
+const cfgDelStmt = db.prepare('DELETE FROM app_config WHERE key = ?');
 
 let enabled = (() => {
   try {
@@ -89,9 +86,8 @@ let enabled = (() => {
   }
 })();
 
-// When Anthropic reported the credit balance used up (ISO), or null. It
-// ends the launch offer early, and with it Claude (owner: "if they
-// finish ... we switch back to how things were ... and switch off 50%").
+// When Anthropic reported the credit balance used up (ISO), or null.
+// Claude stays off from then until the admin switch is flipped.
 let creditsExhaustedAt: string | null = (() => {
   try {
     const row = cfgGetStmt.get('claude_credits_exhausted_at') as { value: string } | undefined;
@@ -100,28 +96,29 @@ let creditsExhaustedAt: string | null = (() => {
     return null;
   }
 })();
-/** Claude is retired (2026-12-07, owner: no Anthropic API credit left):
- *  every feature runs on Gemini and nothing calls Anthropic, whatever the
- *  key, the admin switch or the offer say. The code stays so it can come
- *  back: set CLAUDE_RETIRED=0 in the env (and top up the credits). */
-export const CLAUDE_RETIRED = process.env.CLAUDE_RETIRED !== '0';
-if (CLAUDE_RETIRED) console.log('[claude] retired — every AI feature runs on Gemini.');
 
-// Retired, the launch offer runs its full term (to 12 Dec) on Gemini
-// (owner, 2026-12-07: "Keep offer to 12 Dec"), even if a credits-used-up
-// end was recorded before. Only a live Claude ends it early.
-if (creditsExhaustedAt && !CLAUDE_RETIRED) setLaunchOfferEarlyEnd(creditsExhaustedAt);
-
-/** True when work should try Claude first: not retired, key set, admin
- *  switch on, and the launch offer live. */
-export function isClaudeActive(): boolean {
-  return !CLAUDE_RETIRED && claudeConfigured && enabled && launchOfferActive();
+/** CLAUDE_RETIRED=1 turns Claude off whatever the key and the switch say
+ *  (it was the default 2026-12-07 to 12-15, while there was no credit). */
+export const CLAUDE_RETIRED = process.env.CLAUDE_RETIRED === '1';
+if (CLAUDE_RETIRED) console.log('[claude] retired (CLAUDE_RETIRED=1) — every AI feature runs on Gemini.');
+else if (claudeConfigured && creditsExhaustedAt) {
+  console.warn(`[claude] credits marked used up at ${creditsExhaustedAt} — Gemini only until the admin switch is flipped.`);
 }
 
+/** True when work should try Claude first: not retired, key set, admin
+ *  switch on, and the credits not reported used up. */
+export function isClaudeActive(): boolean {
+  return !CLAUDE_RETIRED && claudeConfigured && enabled && !creditsExhaustedAt;
+}
+
+/** The admin switch. Flipping it either way also clears a credits-used-up
+ *  mark, so after a top-up "off, then on" brings Claude back. */
 export function setClaudeEnabled(on: boolean): void {
   enabled = on;
+  creditsExhaustedAt = null;
   try {
     cfgSetStmt.run('claude_enabled', on ? '1' : '0');
+    cfgDelStmt.run('claude_credits_exhausted_at');
   } catch (e) {
     console.warn('[claude] persist app_config[claude_enabled] failed:', (e as Error).message);
   }
@@ -138,15 +135,14 @@ function isCreditExhaustedError(err: unknown): boolean {
   return /credit balance is too low/i.test(text) || type === 'billing_error' || e?.status === 402;
 }
 
-/** Record that the Claude credits ran out: ends the offer (and Claude)
- *  from now, persisted so a restart keeps it. */
+/** Record that the Claude credits ran out: Claude off from now (Gemini
+ *  for everything), persisted so a restart keeps it. Prices unchanged. */
 function markCreditsExhausted(): void {
   if (creditsExhaustedAt) return;
   creditsExhaustedAt = new Date().toISOString();
-  setLaunchOfferEarlyEnd(creditsExhaustedAt);
   try { cfgSetStmt.run('claude_credits_exhausted_at', creditsExhaustedAt); }
   catch (e) { console.warn('[claude] persist app_config[claude_credits_exhausted_at] failed:', (e as Error).message); }
-  console.error('[claude] Anthropic credit balance used up: launch offer ended and every feature is back on Gemini at normal prices.');
+  console.error('[claude] Anthropic credit balance used up: every feature is back on Gemini until the admin switch is flipped.');
 }
 
 export function getClaudeConfig(): {
@@ -240,7 +236,7 @@ Today is ${today} (India). You have a web search tool. When your answer depends 
 Write nothing before or between searches: your reply is only the final answer, in the format asked for.`;
 }
 
-/** Dynamic filtering exists for Opus and Sonnet only. */
+/** Dynamic filtering for Opus and Sonnet. Haiku 5.5 could take it too, but stays on the basic tool notices were tested with (2026-11-05), ~3K fewer input tokens a call. */
 function searchToolType(model: string, dynamic = false): 'web_search_20260209' | 'web_search_20250305' {
   return dynamic && /^claude-(opus|sonnet)-/.test(model) ? 'web_search_20260209' : 'web_search_20250305';
 }

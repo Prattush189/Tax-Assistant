@@ -17,10 +17,9 @@
  *  - Gemini answered (fallback) → its own weights, halved.
  * Tax chat ('chat' rows) is charged normally throughout.
  *
- * Claude runs ONLY while the offer is live (claude.ts isClaudeActive):
- * from 13 Dec 00:00 IST, or from the moment Anthropic reports the credit
- * balance used up (setLaunchOfferEarlyEnd), every feature is back on
- * Gemini at normal prices with no deploy.
+ * The offer ended 13 Dec 00:00 IST (the owner kept it to the full term
+ * when Claude was retired on 7 Dec). Claude no longer depends on it:
+ * since 2026-12-15 Haiku runs outside the offer at its own weights.
  *
  * Only the quota changes (api_usage.weighted_tokens, via
  * computeWeightedTokens). api_usage.cost stays the real USD spend.

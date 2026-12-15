@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Cpu, Zap, Shield, Key, Save, RotateCcw, Sparkles } from 'lucide-react';
+import { Cpu, Zap, Shield, Save, RotateCcw, Sparkles, MessageSquare } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { cn } from '../../lib/utils';
 import {
   fetchApiCosts, ApiCostData,
-  adminFetchGeminiConfig, adminSetGeminiLimits, adminSetActiveKey, GeminiConfig,
+  adminFetchGeminiConfig, adminSetGeminiLimits, GeminiConfig,
   adminFetchClaudeConfig, adminSetClaudeEnabled, ClaudeConfig,
 } from '../../services/api';
 
@@ -30,9 +30,7 @@ function fmtTokens(n: number): string {
 // label instead of the raw string. Add new active models above the
 // retired block so they get a distinct colour.
 const MODEL_COLORS: Record<string, string> = {
-  'claude-sonnet-5-5':             'bg-orange-500',   // Every Claude feature since 2026-11-13
-  'claude-haiku-5-5':              'bg-orange-300',   // Notices, readers until 2026-11-12
-  'claude-opus-5-5':               'bg-orange-600',   // Every AI feature 2026-11-12/13
+  'claude-haiku-5-5':              'bg-orange-500',   // Every feature but chat; chat's last resort
   'gemini-3.8-flash':              'bg-amber-500',    // Primary — active
   'gemini-3.8-flash-flex':         'bg-amber-400',    // Primary on Flex
   'gemini-3.7-flash':              'bg-violet-400',   // T1 — active fallback
@@ -50,13 +48,13 @@ const MODEL_COLORS: Record<string, string> = {
   'gemini-3.1-flash-lite-preview': 'bg-gray-400',
   'gemini-2.5-flash':              'bg-gray-400',
   'claude-haiku-4-5':              'bg-gray-400',
+  'claude-sonnet-5-5':             'bg-gray-400',
+  'claude-opus-5-5':               'bg-gray-400',
   'unknown':                       'bg-gray-400',
 };
 
 const MODEL_LABELS: Record<string, string> = {
-  'claude-sonnet-5-5':             'Claude Sonnet 5.5 (every Claude feature, web search)',
-  'claude-haiku-5-5':              'Claude Haiku 5.5 (notices, readers, to Nov 2026)',
-  'claude-opus-5-5':               'Claude Opus 5.5 (all features, 12-13 Nov 2026)',
+  'claude-haiku-5-5':              'Claude Haiku 5.5 (every feature but chat; chat fallback)',
   'gemini-3.8-flash':              'Gemini 3.8 Flash (primary, all features)',
   'gemini-3.8-flash-flex':         'Gemini 3.8 Flash (primary, Flex)',
   'gemini-3.7-flash':              'Gemini 3.7 Flash (fallback, all features)',
@@ -74,6 +72,8 @@ const MODEL_LABELS: Record<string, string> = {
   'gemini-3.1-flash-lite-preview': 'Gemini 3.1 Flash-Lite (retired)',
   'gemini-2.5-flash':              'Gemini 2.5 Flash (retired)',
   'claude-haiku-4-5':              'Claude Haiku 4.5 (retired)',
+  'claude-sonnet-5-5':             'Claude Sonnet 5.5 (13 Nov – 7 Dec 2026, retired)',
+  'claude-opus-5-5':               'Claude Opus 5.5 (12–13 Nov 2026, retired)',
 };
 
 // Claude list prices (USD per 1M tokens) and quota weights (unit =
@@ -102,9 +102,7 @@ export function ModelUsageDashboard() {
   const [period, setPeriod] = useState('month');
   const [loading, setLoading] = useState(true);
   const [t1Input, setT1Input] = useState<string>('');
-  const [t2Input, setT2Input] = useState<string>('');
   const [savingLimits, setSavingLimits] = useState(false);
-  const [switchingKey, setSwitchingKey] = useState(false);
   const [claude, setClaude] = useState<ClaudeConfig | null>(null);
   const [savingClaude, setSavingClaude] = useState(false);
 
@@ -120,7 +118,6 @@ export function ModelUsageDashboard() {
       setConfig(cfg);
       setClaude(claudeCfg);
       setT1Input(String(cfg.t1Limit));
-      setT2Input(String(cfg.t2Limit));
     } catch { /* silent */ }
     finally { setLoading(false); }
   }, [period]);
@@ -130,9 +127,9 @@ export function ModelUsageDashboard() {
   const saveLimits = async () => {
     if (!config) return;
     const t1 = parseInt(t1Input, 10);
-    const t2 = parseInt(t2Input, 10);
-    if (!Number.isFinite(t1) || !Number.isFinite(t2) || t1 < 0 || t2 < 0) {
-      toast.error('Limits must be non-negative numbers');
+    const t2 = config.t2Limit; // the 2.5 daily pool: no rung uses it
+    if (!Number.isFinite(t1) || t1 < 0) {
+      toast.error('The limit must be a non-negative number');
       return;
     }
     setSavingLimits(true);
@@ -140,11 +137,10 @@ export function ModelUsageDashboard() {
       const next = await adminSetGeminiLimits({ t1Limit: t1, t2Limit: t2 });
       setConfig(next);
       setT1Input(String(next.t1Limit));
-      setT2Input(String(next.t2Limit));
-      if (next.t1Limit !== t1 || next.t2Limit !== t2) {
-        toast.success(`Limits clamped to free tier (${next.t1Limit} / ${next.t2Limit})`);
+      if (next.t1Limit !== t1) {
+        toast.success(`Limit clamped to the free tier (${next.t1Limit})`);
       } else {
-        toast.success('AI search limits updated');
+        toast.success('Search limit updated');
       }
     } catch {
       toast.error('Failed to update limits');
@@ -160,7 +156,6 @@ export function ModelUsageDashboard() {
       const next = await adminSetGeminiLimits({ t1Limit: config.defaults.t1, t2Limit: config.defaults.t2 });
       setConfig(next);
       setT1Input(String(next.t1Limit));
-      setT2Input(String(next.t2Limit));
       toast.success('Limits reset to free-tier defaults');
     } catch {
       toast.error('Failed to reset limits');
@@ -175,27 +170,11 @@ export function ModelUsageDashboard() {
     try {
       const next = await adminSetClaudeEnabled(!claude.enabled);
       setClaude(next);
-      toast.success(next.enabled ? 'AI features now try Claude first' : 'AI features back on Gemini');
+      toast.success(next.active ? 'Every feature but chat now tries Haiku first' : 'Every feature now runs on Gemini');
     } catch {
       toast.error('Failed to update Claude routing');
     } finally {
       setSavingClaude(false);
-    }
-  };
-
-  const switchKey = async (idx: number) => {
-    if (!config || idx === config.activeKeyIndex) return;
-    setSwitchingKey(true);
-    try {
-      const next = await adminSetActiveKey(idx);
-      setConfig(next);
-      toast.success(`Switched to ${next.keys[next.activeKeyIndex]?.label ?? `Key ${idx + 1}`}`);
-      // reload usage data so quota cards reflect the new active marker
-      load();
-    } catch {
-      toast.error('Failed to switch key');
-    } finally {
-      setSwitchingKey(false);
     }
   };
 
@@ -226,86 +205,90 @@ export function ModelUsageDashboard() {
         </div>
       </div>
 
-      {/* Active model cascade: the Gemini ladder every AI feature can
-          fall back to, plus the Claude models that run first for the
-          features listed in the Claude box (free credits, admin switch). */}
+      {/* Which model answers what. Tax chat is Gemini-first with Haiku as
+          its last resort; every other feature is Haiku-first with the
+          Gemini ladder behind it. Model ids come from the server config so
+          an env override shows what actually runs. */}
       <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-5">
         <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-1">Model Cascade</h3>
         <p className="text-[11px] text-gray-500 dark:text-gray-400 mb-4">
-          Gemini ladder used by every AI feature: chat, notices, suggestions, bank-statement analysis, ledger scrutiny, document upload, Form 16 import — as the only model for tax chat, and as the fallback whenever Claude fails or is switched off (box below). Primary + T1 run on the Flex service tier by default (~50% price); a Flex hiccup falls back to Standard, then to the next tier. Older cascades (gemini-2.5-flash, gemini-3-flash-preview, gemini-3.1-flash-lite-preview) are retired.
+          Each lane runs top to bottom: a model that fails before writing any text hands the request to the next one. One Gemini API key.
         </p>
-        <div className="rounded-xl border-2 border-amber-400 bg-amber-50 dark:bg-amber-900/10 p-4">
-          <div className="flex items-center gap-2 mb-3">
-            <Zap className="w-4 h-4 text-amber-500" />
-            <span className="text-xs font-bold uppercase text-amber-700 dark:text-amber-400">All AI features</span>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {/* Lane 1: tax chat */}
+          <div className="rounded-xl border-2 border-amber-400 bg-amber-50 dark:bg-amber-900/10 p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <MessageSquare className="w-4 h-4 text-amber-500" />
+              <span className="text-xs font-bold uppercase text-amber-700 dark:text-amber-400">Tax chat</span>
+            </div>
+            <div className="space-y-2">
+              <LadderRow tag="FAST" tint="text-blue-600 bg-blue-100 dark:bg-blue-900/30" name="Gemini 3.1 Flash-Lite" note="Flex, then Standard, then 3.7 Flash · ~1 credit a reply" />
+              <LadderRow tag="DEEP" tint="text-amber-600 bg-amber-100 dark:bg-amber-900/30" name="Gemini 3.8 Flash" note="then 3.7 Flash, then 3.1 Flash-Lite · ~8 credits a reply" />
+              <LadderRow tag="LAST RESORT" tint="text-orange-600 bg-orange-100 dark:bg-orange-900/30" name={claude ? (CLAUDE_PRICES[claude.fastModel]?.name ?? claude.fastModel) : 'Claude Haiku 5.5'} note={claude?.active ? 'with web search, once per message' : 'off (see the switch on the right)'} />
+            </div>
+            <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-3">
+              Google Search grounding on every Gemini reply (5,000 free a month, limit below). Claude's search costs $10 per 1,000 on top of tokens.
+            </p>
           </div>
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold text-amber-600 bg-amber-100 dark:bg-amber-900/30 px-1.5 py-0.5 rounded">DEEP</span>
-              <span className="text-sm font-medium text-gray-900 dark:text-gray-100">Gemini 3.8 Flash (Flex)</span>
-              <span className="text-[10px] text-gray-500 dark:text-gray-400">$0.375 in / $1.875 out per 1M · ½ of Standard $0.75/$3.75</span>
+
+          {/* Lane 2: every other feature */}
+          <div className="rounded-xl border-2 border-orange-400 bg-orange-50 dark:bg-orange-900/10 p-4">
+            <div className="flex items-start justify-between gap-3 mb-3">
+              <div className="flex items-center gap-2 flex-wrap">
+                <Sparkles className="w-4 h-4 text-orange-500" />
+                <span className="text-xs font-bold uppercase text-orange-700 dark:text-orange-400">Every other feature</span>
+                {claude && (
+                  <span className={cn(
+                    'text-[10px] font-bold px-1.5 py-0.5 rounded',
+                    claude.active ? 'text-emerald-700 bg-emerald-100 dark:text-emerald-400 dark:bg-emerald-900/30'
+                      : 'text-red-700 bg-red-100 dark:text-red-400 dark:bg-red-900/30',
+                  )}>
+                    {claude.active ? 'HAIKU ON'
+                      : claude.retired ? 'CLAUDE_RETIRED=1 — GEMINI ONLY'
+                      : !claude.configured ? 'NO API KEY — GEMINI ONLY'
+                      : claude.creditsExhaustedAt ? `CREDITS USED UP ${new Date(claude.creditsExhaustedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }).toUpperCase()} — GEMINI ONLY`
+                      : 'OFF — GEMINI ONLY'}
+                  </span>
+                )}
+              </div>
+              {claude && (
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={claude.active}
+                  aria-label="Try Claude Haiku first for every feature except chat"
+                  title={claude.creditsExhaustedAt ? 'After topping up the Anthropic credits, switch off and on again' : undefined}
+                  onClick={toggleClaude}
+                  disabled={savingClaude || claude.retired || !claude.configured}
+                  className={cn(
+                    'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-50',
+                    claude.enabled ? 'bg-emerald-500' : 'bg-gray-300 dark:bg-gray-700',
+                  )}
+                >
+                  <span className={cn(
+                    'inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform',
+                    claude.enabled ? 'translate-x-5' : 'translate-x-0.5',
+                  )} />
+                </button>
+              )}
             </div>
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold text-violet-500 bg-violet-100 dark:bg-violet-900/30 px-1.5 py-0.5 rounded">FAST / T1</span>
-              <span className="text-sm font-medium text-gray-900 dark:text-gray-100">Gemini 3.7 Flash (Flex)</span>
-              <span className="text-[10px] text-gray-500 dark:text-gray-400">$0.375 in / $1.875 out per 1M · ½ of Standard $0.75/$3.75</span>
+            <div className="space-y-2">
+              {claude && [...new Set([claude.fastModel, claude.model, claude.bestModel])].map(m => (
+                <LadderRow key={m} tag="FIRST" tint="text-orange-600 bg-orange-100 dark:bg-orange-900/30" name={CLAUDE_PRICES[m]?.name ?? m} note={CLAUDE_PRICES[m] ? `${CLAUDE_PRICES[m].price} · ${CLAUDE_PRICES[m].weight}` : 'with web search'} />
+              ))}
+              <LadderRow tag="FALLBACK" tint="text-violet-600 bg-violet-100 dark:bg-violet-900/30" name="Gemini 3.1 Flash-Lite / 3.7 / 3.8 Flash" note="each feature's own Gemini ladder" />
             </div>
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold text-blue-500 bg-blue-100 dark:bg-blue-900/30 px-1.5 py-0.5 rounded">LAST RESORT (T2)</span>
-              <span className="text-sm font-medium text-gray-900 dark:text-gray-100">Gemini 3.1 Flash-Lite</span>
-              <span className="text-[10px] text-gray-500 dark:text-gray-400">$0.25 in / $1.50 out per 1M · weight 2.5× / 15× (unit = $0.10/M)</span>
-            </div>
-            <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1">Chat: <span className="font-medium">Deep</span> starts at 3.8 Flash, <span className="font-medium">Fast</span> at 3.7 Flash; Deep runs 3.8 (Flex) → 3.7 (Flex) → 3.8 (Std) → 3.7 (Std) → 3.1 Flash-Lite; Fast runs 3.7 (Flex→Std) → 3.1 Flash-Lite. 3.8 and 3.7 are priced identically, so T1 is an availability fallback, not a cheaper one. Weighted tokens count thinking tokens as output and bill cached prompt tokens at the cache rate. Search grounding: 2.5 family 1,500/day, 3.x family 5,000/month — limits below. <span className="font-medium">3.x promo pricing doubles on 1 Jan 2027.</span></p>
+            <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-3">
+              Notices, deeds, ledger reading and scrutiny, bank statements (reading and classifying), uploaded documents, Form 16, financial mapping, CMA narrative, style profiles, notification summaries. Every call may search the web (notices: official and judgment sites only, every link verified). If Anthropic reports the credits used up, everything moves to Gemini until you top up and switch this off and on.
+            </p>
+            {claude && !claude.configured && (
+              <p className="text-[11px] text-red-500 mt-1">ANTHROPIC_API_KEY is not set on the server.</p>
+            )}
           </div>
         </div>
-
-        {/* Claude-first work (free API credits). Model ids come from the
-            server config so an env override shows what actually runs. */}
-        {claude && (
-          <div className="mt-4 rounded-xl border-2 border-orange-400 bg-orange-50 dark:bg-orange-900/10 p-4">
-            <div className="flex items-center gap-2 mb-3">
-              <Sparkles className="w-4 h-4 text-orange-500" />
-              <span className="text-xs font-bold uppercase text-orange-700 dark:text-orange-400">Claude first: Sonnet 5.5 with web search</span>
-              <span className={cn(
-                'text-[10px] font-bold px-1.5 py-0.5 rounded',
-                claude.active ? 'text-emerald-700 bg-emerald-100 dark:text-emerald-400 dark:bg-emerald-900/30'
-                  : 'text-gray-600 bg-gray-200 dark:text-gray-300 dark:bg-gray-700',
-              )}>
-                {claude.retired ? 'RETIRED — GEMINI ONLY'
-                  : claude.active ? `ON UNTIL ${claude.offerEndsAt ? new Date(Date.parse(claude.offerEndsAt) - 1).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }).toUpperCase() : 'OFFER END'}`
-                  : !claude.configured ? 'NO API KEY — GEMINI ONLY'
-                  : claude.creditsExhaustedAt ? `CREDITS USED UP ${new Date(claude.creditsExhaustedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }).toUpperCase()} — GEMINI ONLY`
-                  : claude.offerActive === false ? 'OFFER ENDED — GEMINI ONLY'
-                  : 'OFF — GEMINI ONLY'}
-              </span>
-            </div>
-            <div className="space-y-2.5">
-              {[
-                { tier: 'LEDGERS · NO RULE', tint: 'text-red-600 bg-red-100 dark:bg-red-900/30', model: claude.bestModel,
-                  use: 'Ledgers no accounting-software rule maps: names the columns (kept only when the running balances prove it), else copies every row.' },
-                { tier: 'JUDGMENT', tint: 'text-orange-600 bg-orange-100 dark:bg-orange-900/30', model: claude.model,
-                  use: 'Deeds and rent agreements, ledger scrutiny audit, scanned ledgers (vision).' },
-                { tier: 'MECHANICAL', tint: 'text-amber-700 bg-amber-100 dark:bg-amber-900/30', model: claude.fastModel,
-                  use: 'Notice replies and revisions, bank statements (reading scans and unknown formats, classifying rows), uploaded documents (notices, Form 16, attachments), financial mapping, CMA narrative, style profiles, notification summaries.' },
-              ].map(row => {
-                const p = CLAUDE_PRICES[row.model];
-                return (
-                  <div key={row.tier}>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className={cn('text-[10px] font-bold px-1.5 py-0.5 rounded', row.tint)}>{row.tier}</span>
-                      <span className="text-sm font-medium text-gray-900 dark:text-gray-100">{p?.name ?? row.model}</span>
-                      {p && <span className="text-[10px] text-gray-500 dark:text-gray-400">{p.price} · {p.weight}</span>}
-                    </div>
-                    <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">{row.use}</p>
-                  </div>
-                );
-              })}
-              <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1">
-                Every call can search the web (3 searches by default; notices up to 4, official and judgment sites only, every link verified) and is given today's date with an instruction to check current rates, sections and due dates; read-only tasks are told not to search. Searches cost $10 per 1,000 on top of tokens and are not charged to users' credits. Any Claude failure falls back to the Gemini ladder above on key 1. Tax chat stays on Gemini (an Opus answer cost ~185 credits). Cache reads bill $0.20/M on Sonnet and Opus. Claude runs only during the launch offer (12 Nov – 12 Dec 2026): users pay half the Gemini price for every feature except chat (a Claude call is charged as Gemini 3.1 Flash-Lite Flex, then halved; Gemini fallbacks are halved too). If Anthropic reports the credit balance used up, the offer ends at once and everything is back on Gemini at normal prices. On/off switch: <span className="font-medium">Claude for AI features (not chat)</span> below.
-              </p>
-            </div>
-          </div>
-        )}
+        <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-3">
+          Prices per 1M tokens: Gemini 3.8 / 3.7 Flash $0.75 in / $3.75 out (Flex half; <span className="font-medium">doubles on 1 Jan 2027</span>), 3.1 Flash-Lite $0.25 / $1.50, Claude Haiku 5.5 $0.10 / $0.50 ($0.50 / $2.50 on requests over 100K input tokens). Weighted tokens count thinking as output and cached prompt tokens at the cache rate.
+        </p>
       </div>
 
       {/* Rate limiters (Anthropic RPM etc.) */}
@@ -375,7 +358,7 @@ export function ModelUsageDashboard() {
                 Free-Tier Limit Overrides
               </h3>
               <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
-                Lower the AI search-grounding limits below the free-tier maximum. Values above the default are clamped — admin cannot raise limits above free tier.
+                Lower the monthly Google Search grounding limit below the free tier (values above it are clamped).
               </p>
             </div>
             <button
@@ -387,7 +370,7 @@ export function ModelUsageDashboard() {
               <RotateCcw className="w-3.5 h-3.5" /> Reset
             </button>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3">
             <div className="rounded-xl border border-purple-200 dark:border-purple-800 bg-purple-50 dark:bg-purple-900/10 p-3">
               <label className="block">
                 <span className="text-[10px] font-bold uppercase text-purple-600 dark:text-purple-400">3.x Pool — Monthly</span>
@@ -408,26 +391,6 @@ export function ModelUsageDashboard() {
                 </div>
               </label>
             </div>
-            <div className="rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/10 p-3">
-              <label className="block">
-                <span className="text-[10px] font-bold uppercase text-blue-600 dark:text-blue-400">2.5 Pool — Daily</span>
-                <div className="flex items-center gap-2 mt-1">
-                  <input
-                    type="number"
-                    min={0}
-                    max={config.defaults.t2}
-                    value={t2Input}
-                    onChange={e => setT2Input(e.target.value)}
-                    className="flex-1 px-2 py-1.5 text-sm bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-900 dark:text-gray-100"
-                  />
-                  <span className="text-[10px] text-gray-400 whitespace-nowrap">/ day</span>
-                </div>
-                <div className="flex items-center justify-between mt-1.5">
-                  <span className="text-[10px] text-gray-400">Current: <span className="font-semibold text-gray-600 dark:text-gray-300">{config.t2Limit.toLocaleString()}</span></span>
-                  <span className="text-[10px] text-gray-400">Default: {config.defaults.t2.toLocaleString()}</span>
-                </div>
-              </label>
-            </div>
           </div>
           <div className="flex justify-end mt-3">
             <button
@@ -435,146 +398,38 @@ export function ModelUsageDashboard() {
               disabled={savingLimits}
               className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-colors disabled:opacity-50"
             >
-              <Save className="w-3.5 h-3.5" /> {savingLimits ? 'Saving...' : 'Save Limits'}
+              <Save className="w-3.5 h-3.5" /> {savingLimits ? 'Saving...' : 'Save Limit'}
             </button>
           </div>
         </div>
       )}
 
-      {/* Claude-first routing for non-search work */}
-      {claude && (
-        <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-5">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2 mb-1">
-                <Sparkles className="w-4 h-4 text-orange-500" />
-                Claude for AI features (not chat)
-              </h3>
-              <p className="text-[11px] text-gray-500 dark:text-gray-400">
-                When on, every AI feature except tax chat tries Claude first with web search: deeds, ledger scrutiny
-                and scanned ledgers use {claude.model}; notices, bank statements, uploaded documents, financial mapping
-                and CMA narrative use {claude.fastModel}; ledgers no software rule maps use {claude.bestModel}.
-                Any failure falls back to Gemini key 1. Tax chat always runs on Gemini. Off: everything runs on Gemini (the offer's 50% still applies until it ends).
-                Claude switches itself off when the offer ends or the Claude credits run out.
-              </p>
-              {claude.retired ? (
-                <p className="text-[11px] text-red-500 mt-1">Claude is retired (no API credit left): every feature runs on Gemini and this switch does nothing. CLAUDE_RETIRED=0 in the server env brings it back.</p>
-              ) : !claude.configured && (
-                <p className="text-[11px] text-red-500 mt-1">ANTHROPIC_API_KEY is not set on the server — Gemini is used regardless.</p>
-              )}
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={claude.enabled && !claude.retired}
-              aria-label="Use Claude for AI features other than chat"
-              onClick={toggleClaude}
-              disabled={savingClaude || claude.retired}
-              className={cn(
-                'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-50',
-                claude.enabled ? 'bg-emerald-500' : 'bg-gray-300 dark:bg-gray-700',
-              )}
-            >
-              <span className={cn(
-                'inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform',
-                claude.enabled ? 'translate-x-5' : 'translate-x-0.5',
-              )} />
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Active API Key selector */}
-      {config && (
-        <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-5">
-          <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2 mb-1">
-            <Key className="w-4 h-4 text-amber-500" />
-            Active API Key
-          </h3>
-          <p className="text-[11px] text-gray-500 dark:text-gray-400 mb-3">
-            Chooses which API key is used as the primary for chat requests. Fallback rotation still considers all keys.
-          </p>
-          <div className="space-y-2">
-            {config.keys.map(k => {
-              const isActive = k.index === config.activeKeyIndex;
-              const disabled = !k.hasKey || switchingKey;
-              return (
-                <label
-                  key={k.index}
-                  className={cn(
-                    'flex items-center justify-between gap-3 rounded-xl border p-3 transition-colors',
-                    isActive
-                      ? 'border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-900/10'
-                      : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900',
-                    disabled && !isActive ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800',
-                  )}
-                >
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="radio"
-                      name="active-key"
-                      checked={isActive}
-                      disabled={disabled}
-                      onChange={() => switchKey(k.index)}
-                      className="accent-emerald-500"
-                    />
-                    <div>
-                      <div className="text-sm font-medium text-gray-900 dark:text-gray-100">{k.label}</div>
-                      <div className="text-[10px] text-gray-400">
-                        {k.hasKey ? `Index ${k.index}` : 'Not configured (env var missing)'}
-                      </div>
-                    </div>
-                  </div>
-                  {isActive && (
-                    <span className="text-[10px] font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-900/30 px-2 py-0.5 rounded">ACTIVE</span>
-                  )}
-                </label>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Search quota status — per API key */}
+      {/* Search quota (one Gemini key) */}
       <div className="space-y-3">
-        {(quota.keys ?? [{ label: 'Key 1', tier1: quota.tier1, tier2: quota.tier2 }]).map((key: any, ki: number) => (
+        {(quota.keys ?? [{ label: 'Key 1', tier1: quota.tier1 }]).slice(0, 1).map((key: any, ki: number) => (
           <div key={ki} className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-4">
             <div className="flex items-center gap-2 mb-3">
-              <div className={cn('w-2 h-2 rounded-full', key.active !== false ? 'bg-emerald-500' : 'bg-gray-400')} />
-              <h4 className="text-xs font-semibold text-gray-700 dark:text-gray-300">{key.label ?? `API Key ${ki + 1}`}</h4>
-              {key.active !== false && <span className="text-[9px] font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 px-1.5 py-0.5 rounded">ACTIVE</span>}
+              <div className="w-2 h-2 rounded-full bg-emerald-500" />
+              <h4 className="text-xs font-semibold text-gray-700 dark:text-gray-300">Gemini API key</h4>
               {key.outOfCreditUntil && (
                 <span
                   className="text-[9px] font-semibold text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-900/20 px-1.5 py-0.5 rounded"
-                  title="Google reports this key's prepaid credit is used up. Its calls go to the other key; it is tried again after the time shown. Top it up in Google AI Studio billing."
+                  title="Google reports this key's prepaid credit is used up. Gemini calls fail until it is topped up in Google AI Studio billing; features that try Haiku first still answer."
                 >
-                  OUT OF CREDIT · skipped until {new Date(key.outOfCreditUntil).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
+                  OUT OF CREDIT · retried after {new Date(key.outOfCreditUntil).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
                 </span>
               )}
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <QuotaCard
-                label={key.tier1?.model ?? 'Gemini 3.7 Flash'}
-                tier="3.x Pool (T1 fallback)"
-                used={key.tier1?.used ?? 0}
-                limit={key.tier1?.limit ?? 5000}
-                period={key.tier1?.period ?? 'monthly'}
-                color="purple"
-              />
-              <QuotaCard
-                label={key.tier2?.model ?? 'gemini-2.5 family (idle)'}
-                tier="2.5 Pool (T2 primary)"
-                used={key.tier2?.used ?? 0}
-                limit={key.tier2?.limit ?? 1500}
-                period={key.tier2?.period ?? 'daily'}
-                color="blue"
-              />
-            </div>
+            <QuotaCard
+              label={key.tier1?.model ?? 'Gemini 3.x'}
+              tier="Google Search grounding · 3.x models"
+              used={key.tier1?.used ?? 0}
+              limit={key.tier1?.limit ?? 5000}
+              period={key.tier1?.period ?? 'monthly'}
+              color="purple"
+            />
           </div>
         ))}
-        {quota.totalFreeSearchCapacity && (
-          <p className="text-[10px] text-gray-400 px-2">{quota.totalFreeSearchCapacity.description}</p>
-        )}
       </div>
 
       {/* Per-model breakdown */}
@@ -647,6 +502,16 @@ export function ModelUsageDashboard() {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function LadderRow({ tag, tint, name, note }: { tag: string; tint: string; name: string; note: string }) {
+  return (
+    <div className="flex items-center gap-2 flex-wrap">
+      <span className={cn('text-[10px] font-bold px-1.5 py-0.5 rounded', tint)}>{tag}</span>
+      <span className="text-sm font-medium text-gray-900 dark:text-gray-100">{name}</span>
+      <span className="text-[10px] text-gray-500 dark:text-gray-400">{note}</span>
     </div>
   );
 }

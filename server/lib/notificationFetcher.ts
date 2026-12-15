@@ -23,7 +23,6 @@ import { streamGeminiChat } from './geminiChat.js';
 import { GEMINI_API_KEYS, GEMINI_CHAT_MODEL_T1, GEMINI_CHAT_MODEL_T2, costForModel } from './gemini.js';
 import { claudeComplete, isClaudeActive, CLAUDE_MODEL_FAST, RESEARCH_WEB_SEARCH } from './claude.js';
 import { withBreaker } from './circuitBreaker.js';
-import { isKeyIndexOutOfCredit } from './geminiKeyHealth.js';
 import { notificationsRepo, type NotificationCategory, type TaxNotificationCreateInput } from '../db/repositories/notificationsRepo.js';
 import { usageRepo } from '../db/repositories/usageRepo.js';
 import { fetchAllCbdtItems, type CbdtItem } from './cbdtScraper.js';
@@ -757,21 +756,14 @@ function isIsoDate(s: string | undefined): boolean {
   return /^\d{4}-\d{2}-\d{2}$/.test(s.trim());
 }
 
-/** The daily notification job runs on KEY 2 (GEMINI_API_KEY_2) on
- *  purpose: Google's usage console breaks cost down per API key, so
- *  isolating this job -- ~47 grounded calls a day, the prime suspect
- *  for the unexplained part of the bill -- lets us read its spend
- *  straight off the console instead of inferring it. Falls back to
- *  key 1 when key 2 is not configured or is out of prepaid credit
- *  (lib/geminiKeyHealth.ts). */
+/** The Gemini key for the notification job: the one key since
+ *  2026-12-15 (it ran on a separate key 2 before, to read its spend off
+ *  Google's per-key console; key 2 ran out of credit and was removed). */
 function pickApiKey(): string | null {
-  const key2 = GEMINI_API_KEYS[1];
-  if (key2 && key2.length > 0 && !isKeyIndexOutOfCredit(1)) return key2;
-  const key = GEMINI_API_KEYS.find(k => k && k.length > 0);
-  return key ?? null;
+  return GEMINI_API_KEYS[0] || null;
 }
 
-/** Claude (Sonnet 5.5 with web search since 2026-11-13) answers first
+/** Claude (Haiku 5.5 with web search since 2026-12-15) answers first
  *  while the admin switch is on, in consumeStream's result shape; null
  *  when it is off or fails, so the Gemini rungs take over. */
 async function claudeSearchText(system: string, userText: string, maxOutputTokens: number) {

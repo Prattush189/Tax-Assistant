@@ -127,10 +127,14 @@ export function computeWeightedTokens(
   category?: string | null,
 ): number {
   const offer = launchOfferApplies(category, at);
-  const w = getWeightFor(offer && model?.startsWith('claude-') ? CLAUDE_PRICED_AS : model);
+  const claudePricedAsGemini = offer && !!model?.startsWith('claude-');
+  const w = getWeightFor(claudePricedAsGemini ? CLAUDE_PRICED_AS : model);
   const cached = Math.max(0, Math.min(cachedInputTokens, inputTokens));
   const fresh = inputTokens - cached;
+  // Haiku 5.5 bills the whole request at 5x once the prompt passes 100K
+  // tokens (claudePricing.costForClaude); the quota follows the price.
+  const longContext = !claudePricedAsGemini && model === 'claude-haiku-5-5' && inputTokens > 100_000 ? 5 : 1;
   // Round up — the column is INTEGER and rounding up is the
   // conservative direction for a quota.
-  return Math.ceil((fresh * w.wIn + cached * w.wCached + outputTokens * w.wOut) * (offer ? LAUNCH_OFFER_FACTOR : 1));
+  return Math.ceil((fresh * w.wIn + cached * w.wCached + outputTokens * w.wOut) * longContext * (offer ? LAUNCH_OFFER_FACTOR : 1));
 }

@@ -468,7 +468,7 @@ router.get('/stats/plans', (_req: AuthRequest, res: Response) => {
   res.json({ plans: rows });
 });
 
-import { getQuotaStatus, getGeminiConfig, setGeminiLimits, setActiveKey } from '../lib/searchQuota.js';
+import { getQuotaStatus, getGeminiConfig, setGeminiLimits } from '../lib/searchQuota.js';
 import { getRateLimiterStatus } from '../lib/rateLimiter.js';
 import { getBreakerStatus } from '../lib/circuitBreaker.js';
 import { getClaudeConfig, setClaudeEnabled } from '../lib/claude.js';
@@ -584,17 +584,7 @@ router.post('/gemini-limits', (req: AuthRequest, res: Response) => {
   res.json(getGeminiConfig());
 });
 
-// POST /api/admin/active-key — body: { keyIndex: number }
-router.post('/active-key', (req: AuthRequest, res: Response) => {
-  const { keyIndex } = req.body ?? {};
-  if (!setActiveKey(keyIndex)) {
-    res.status(400).json({ error: 'Invalid keyIndex' });
-    return;
-  }
-  res.json(getGeminiConfig());
-});
-
-// GET /api/admin/claude-config — Claude-first routing for non-search work
+// GET /api/admin/claude-config — Haiku-first routing (every feature but chat)
 router.get('/claude-config', (_req: AuthRequest, res: Response) => {
   res.json(getClaudeConfig());
 });

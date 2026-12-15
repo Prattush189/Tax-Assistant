@@ -110,7 +110,8 @@ function makeDefault(label: string): KeyQuota {
   return { label, t1Count: 0, t1ResetYm: currentYm(), t2Count: 0, t2ResetDate: new Date().toDateString() };
 }
 
-const KEY_LABELS = ['Key 1 (Primary)', 'Key 2 (Secondary)'];
+// One key since 2026-12-15 (key 2 removed); a stored key-2 row is ignored.
+const KEY_LABELS = ['Key 1 (Primary)'];
 const keys: KeyQuota[] = KEY_LABELS.map(makeDefault);
 
 // activeKeyIndex was hydrated from app_config above; clamp it now that we
@@ -189,7 +190,7 @@ function checkResets(k: KeyQuota): boolean {
 
 export interface TierSelection {
   tier: ModelTier;
-  keyIndex: number;     // 0 = key 1, 1 = key 2
+  keyIndex: number;     // always 0 (one key)
   keyLabel: string;
 }
 
@@ -313,16 +314,6 @@ export function setGeminiLimits(input: { t1Limit?: number; t2Limit?: number }): 
   return { t1Limit, t2Limit };
 }
 
-/**
- * Set which key is the active/primary key. Validates bounds.
- * Returns true on success, false on invalid index.
- */
-export function setActiveKey(index: number): boolean {
-  if (!Number.isInteger(index) || index < 0 || index >= keys.length) return false;
-  activeKeyIndex = index;
-  writeConfigInt('gemini_active_key_index', activeKeyIndex);
-  return true;
-}
 
 export function getKeyCount(): number {
   return keys.length;

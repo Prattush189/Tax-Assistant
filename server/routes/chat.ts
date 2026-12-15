@@ -3,6 +3,8 @@ import { Router, Response } from 'express';
 import { GEMINI_CHAT_MODEL_T1, GEMINI_CHAT_MODEL_T2, GEMINI_CHAT_MODEL_PRIMARY, GEMINI_FLEX_CHAT, GEMINI_FLEX_SERVICE_TIER, GEMINI_API_KEYS, costForModel } from '../lib/gemini.js';
 import { confirmUsed, getActiveKeyIndex } from '../lib/searchQuota.js';
 import { streamGeminiChat } from '../lib/geminiChat.js';
+import { claudeComplete, isClaudeActive, CLAUDE_MODEL_FAST, RESEARCH_WEB_SEARCH, type ClaudeCompletion } from '../lib/claude.js';
+import { CLAUDE_WEB_SEARCH_USD } from '../lib/claudePricing.js';
 import { CiteMarkerStreamFilter, stripCiteMarkers } from '../lib/citeMarkerFilter.js';
 import { referenceUrlsBlock } from '../lib/officialReferenceUrls.js';
 import { chatRepo } from '../db/repositories/chatRepo.js';
@@ -358,6 +360,9 @@ router.post('/chat', async (req: AuthRequest, res: Response) => {
 
   // Retry logic: up to 3 attempts with exponential backoff
   const MAX_RETRIES = 3;
+  // Haiku is chat's last resort (Gemini first, since 2026-12-15): tried
+  // once per message, not on every outer retry.
+  let haikuTried = false;
 
   try {
     for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
@@ -370,6 +375,8 @@ router.post('/chat', async (req: AuthRequest, res: Response) => {
         // sources Gemini returned on the final chunk.
         let rawResponse = '';
         let sources: Array<{ title: string; url: string }> = [];
+        // Claude's per-search fee (on top of tokens) when Haiku answered.
+        let searchFeeUsd = 0;
 
         // ── Fast-mode cascade ─────────────────────────────────────────────
         // Primary  : the 3.x T1 rung (3.x monthly search pool) — markedly more
@@ -506,6 +513,47 @@ router.post('/chat', async (req: AuthRequest, res: Response) => {
           }
         }
 
+        // Every Gemini rung failed before any text: Claude (Haiku 5.5 with
+        // web search) answers instead, once per message (owner 2026-12-15:
+        // "keep chat fallback to haiku"). Billed and logged like any rung.
+        if (!fullResponse && !primaryFailedMidStream && !haikuTried && isClaudeActive()) {
+          haikuTried = true;
+          if (!providerFallbackFired) { providerFallbackFired = true; sse.writeEvent({ providerFallback: true }); }
+          const t0 = Date.now();
+          const citeFilter = new CiteMarkerStreamFilter();
+          try {
+            const r = await claudeComplete(
+              [{ role: 'system', content: SYSTEM_INSTRUCTION }, ...historyPlain.map(m => ({ role: m.role === 'model' ? 'assistant' as const : m.role as 'user' | 'assistant', content: m.content })), { role: 'user', content: userContent }],
+              {
+                model: CLAUDE_MODEL_FAST,
+                maxTokens: MAX_TOKENS,
+                effort: deep ? 'medium' : 'low',
+                timeoutMs: 120_000,
+                webSearch: RESEARCH_WEB_SEARCH,
+                onText: (t) => { rawResponse += t; const out = citeFilter.push(t); if (out) { fullResponse += out; sse.writeText(out); } },
+              },
+            );
+            const tail = citeFilter.flush();
+            if (tail) { fullResponse += tail; sse.writeText(tail); }
+            // Searches before the answer can stream text that the final
+            // answer drops; keep what Claude calls the answer.
+            rawResponse = r.text;
+            usedModel = r.model;
+            inputTok = r.inputTokens; outputTok = r.outputTokens; cachedTok = r.cachedInputTokens;
+            searchFeeUsd = r.webSearchRequests * CLAUDE_WEB_SEARCH_USD;
+            sources = r.sources.map(s => ({ title: s.title, url: s.url }));
+            stopReason = r.finishReason === 'length' ? 'max_tokens' : r.finishReason === 'stop' ? 'end_turn' : 'network_error';
+            console.log(`[chat-timing] ${r.model} (fallback) ${deep ? 'deep' : 'fast'} total=${Date.now() - t0}ms in=${r.inputTokens} out=${r.outputTokens}${r.webSearchRequests ? ` searches=${r.webSearchRequests}` : ''}`);
+          } catch (err) {
+            const u = (err as { claudeUsage?: ClaudeCompletion }).claudeUsage;
+            if (u) {
+              try { usageRepo.logWithBilling(clientIp, req.user.id, billingUserId, u.inputTokens, u.outputTokens, costForModel(u.model, u.inputTokens, u.outputTokens, u.cachedInputTokens), false, u.model, searchEnabled, 'chat', 0, 'failed', 0, Date.now() - t0, u.cachedInputTokens); } catch { /* best effort */ }
+            }
+            if (fullResponse) { primaryFailedMidStream = true; stopReason = 'network_error'; }
+            console.warn(`[chat] ${CLAUDE_MODEL_FAST} fallback failed after ${Date.now() - t0}ms:`, (err as Error).message?.slice(0, 160));
+          }
+        }
+
         // Neither model produced output — treat this attempt as a failure so
         // the outer retry loop can try again (rather than silently returning
         // a blank reply).
@@ -535,7 +583,7 @@ router.post('/chat', async (req: AuthRequest, res: Response) => {
           // for the cached system prompt) so it cannot drift from
           // lib/gemini.ts. outputTok already includes thinking tokens.
           const loggedModel = ranFlexWinner ? `${usedModel}-flex` : usedModel;
-          const cost = costForModel(loggedModel, inputTok, outputTok, cachedTok);
+          const cost = costForModel(loggedModel, inputTok, outputTok, cachedTok) + searchFeeUsd;
           usageRepo.logWithBilling(clientIp, req.user.id, billingUserId, inputTok, outputTok, cost, false, loggedModel || undefined, searchEnabled, 'chat', 0, 'success', 0, Date.now() - requestStartMs, cachedTok);
         } else {
           console.warn('[chat] skipping usage log — no tokens reported (likely partial/truncated stream)');

@@ -1907,17 +1907,10 @@ export async function adminSetGeminiLimits(input: { t1Limit?: number; t2Limit?: 
   });
 }
 
-export async function adminSetActiveKey(keyIndex: number): Promise<GeminiConfig> {
-  return authFetch('/api/admin/active-key', {
-    method: 'POST',
-    body: JSON.stringify({ keyIndex }),
-  });
-}
-
-// ── Admin Claude routing (books + notices, Gemini key 1 fallback) ─────
+// ── Admin Claude routing (Haiku first for every feature but chat) ─────
 
 export interface ClaudeConfig {
-  /** Claude retired (no API credit): Gemini only, the switch does nothing. */
+  /** CLAUDE_RETIRED=1 on the server: Gemini only, the switch does nothing. */
   retired?: boolean;
   enabled: boolean;
   configured: boolean;

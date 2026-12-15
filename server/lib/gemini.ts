@@ -127,9 +127,10 @@ const GEMINI_OLD_PRIMARY_OUTPUT_COST = 3.00 / 1_000_000;
 const GEMINI_OLD_T1_INPUT_COST       = 0.25 / 1_000_000;
 const GEMINI_OLD_T1_OUTPUT_COST      = 1.50 / 1_000_000;
 
+// One Gemini key since 2026-12-15 (owner: "remove key2"): key 2 had run
+// out of prepaid credit. Kept as a list so key-indexed code still works.
 export const GEMINI_API_KEYS: string[] = [
   process.env.GEMINI_API_KEY ?? process.env.GOOGLE_AI_API_KEY ?? '',
-  process.env.GEMINI_API_KEY_2 ?? '',
 ].filter(k => k.length > 0);
 export const GEMINI_API_KEY_RAW = GEMINI_API_KEYS[0] ?? '';
 
