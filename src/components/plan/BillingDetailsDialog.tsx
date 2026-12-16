@@ -12,7 +12,7 @@ const INDIAN_STATES = [
   'Delhi','Jammu & Kashmir','Ladakh','Lakshadweep','Puducherry',
 ];
 
-const inputCls = "w-full px-3 py-2 bg-gray-50 dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D9668]/30 focus:border-[#0D9668] text-gray-800 dark:text-gray-100 text-sm placeholder:text-gray-400";
+const inputCls = "w-full px-3 py-2 bg-gray-50 dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary text-gray-800 dark:text-gray-100 text-sm placeholder:text-gray-400";
 const labelCls = "block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1";
 
 interface Props {
@@ -105,8 +105,8 @@ export function BillingDetailsDialog({ planName, userEmail, onConfirm, onCancel 
         {/* Header */}
         <div className="flex items-center justify-between p-5 border-b border-gray-100 dark:border-gray-800 sticky top-0 bg-white dark:bg-gray-900 z-10">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#0D9668]/10 dark:bg-[#0D9668]/20 flex items-center justify-center">
-              <MapPin className="w-5 h-5 text-[#0D9668] dark:text-[#2DD4A0]" />
+            <div className="w-9 h-9 rounded-xl bg-primary/10 dark:bg-primary/20 flex items-center justify-center">
+              <MapPin className="w-5 h-5 text-link" />
             </div>
             <div>
               <h2 className="text-base font-bold text-gray-800 dark:text-white">Billing Details</h2>
@@ -120,7 +120,7 @@ export function BillingDetailsDialog({ planName, userEmail, onConfirm, onCancel 
 
         {loading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-6 h-6 animate-spin text-[#0D9668]" />
+            <Loader2 className="w-6 h-6 animate-spin text-link" />
           </div>
         ) : (
           <div className="p-5 space-y-4">
@@ -205,7 +205,7 @@ export function BillingDetailsDialog({ planName, userEmail, onConfirm, onCancel 
                 Cancel
               </button>
               <button onClick={handleSubmit} disabled={saving}
-                className="flex-1 py-2.5 bg-[#0D9668] hover:bg-[#0A7B55] text-white text-sm font-semibold rounded-xl transition-colors disabled:opacity-60 flex items-center justify-center gap-2">
+                className="flex-1 py-2.5 bg-action hover:opacity-90 text-on-action text-sm font-semibold rounded-xl transition-colors disabled:opacity-60 flex items-center justify-center gap-2">
                 {saving ? <><Loader2 className="w-4 h-4 animate-spin" /> Saving…</> : 'Proceed to Payment'}
               </button>
             </div>

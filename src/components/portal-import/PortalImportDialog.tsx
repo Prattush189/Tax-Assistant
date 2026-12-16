@@ -74,7 +74,7 @@ export function PortalImportDialog({
       onClick={phase !== 'running' ? onClose : undefined}
     >
       <div
-        className="bg-white dark:bg-[#1a1714] rounded-2xl shadow-2xl max-w-md w-full border border-gray-200 dark:border-gray-800"
+        className="bg-panel rounded-2xl shadow-2xl max-w-md w-full border border-gray-200 dark:border-gray-800"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

@@ -179,7 +179,7 @@ export function NoticePreview({ content, onContentChange, isGenerating, onClear,
       <div className="flex-1 flex items-center justify-center text-center p-8">
         <div className="space-y-3">
           <div className="w-16 h-16 mx-auto rounded-2xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
-            <img src="/logoAI.png" alt="" className="w-10 h-10 object-contain" />
+            <span className="brand-mark size-10 bg-action" aria-hidden="true" />
           </div>
           <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-300">Notice Draft Preview</h3>
           <p className="text-sm text-gray-400 max-w-xs">
@@ -214,7 +214,7 @@ export function NoticePreview({ content, onContentChange, isGenerating, onClear,
       )}
 
       {/* Toolbar */}
-      <div className="flex items-center gap-2 px-4 py-2 border-b border-gray-200 dark:border-gray-700/50 shrink-0">
+      <div className="flex flex-wrap items-center gap-1 px-2 py-2 border-b border-rule shrink-0">
         <button
           // preventDefault stops the button stealing focus, which would
           // blur the textarea and run its onBlur -> setIsEditing(false)
@@ -227,7 +227,7 @@ export function NoticePreview({ content, onContentChange, isGenerating, onClear,
           title={isEditing ? 'Finish editing' : 'Edit the draft text directly'}
           className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors disabled:opacity-50 ${
             isEditing
-              ? 'bg-[#059669]/10 text-[#047857] dark:text-[#059669]'
+              ? 'bg-link/10 text-link'
               : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800'
           }`}
         >
@@ -244,7 +244,7 @@ export function NoticePreview({ content, onContentChange, isGenerating, onClear,
               : 'Generate a draft first, then you can refine it'}
             className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors disabled:opacity-50 ${
               enhanceOpen
-                ? 'bg-[#059669]/10 text-[#047857] dark:text-[#059669]'
+                ? 'bg-link/10 text-link'
                 : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800'
             }`}
           >
@@ -278,7 +278,7 @@ export function NoticePreview({ content, onContentChange, isGenerating, onClear,
           Word
         </button>
         {(isGenerating || isEnhancing) && (
-          <div className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-[#059669] bg-[#059669]/10 rounded-lg">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-link bg-link/10 rounded-lg">
             <LoadingAnimation size="xs" />
             <span>{isEnhancing ? 'Enhancing draft…' : 'Generating draft…'}</span>
           </div>
@@ -296,9 +296,9 @@ export function NoticePreview({ content, onContentChange, isGenerating, onClear,
 
       {/* Enhance bar — plain-language instruction, applied to the saved draft */}
       {enhanceOpen && onEnhance && (
-        <div className="px-4 py-2.5 border-b border-gray-200 dark:border-gray-700/50 bg-[#059669]/[0.04] shrink-0">
+        <div className="px-4 py-2.5 border-b border-gray-200 dark:border-gray-700/50 bg-link/[0.04] shrink-0">
           <div className="flex items-start gap-2">
-            <Sparkles className="w-3.5 h-3.5 text-[#059669] mt-2 shrink-0" />
+            <Sparkles className="w-3.5 h-3.5 text-link mt-2 shrink-0" />
             <textarea
               value={enhanceText}
               onChange={(e) => setEnhanceText(e.target.value)}
@@ -311,13 +311,13 @@ export function NoticePreview({ content, onContentChange, isGenerating, onClear,
               autoFocus
               rows={2}
               placeholder="What should change? e.g. “add that the tax was paid on 12 May 2025 vide challan 00123” or “make paragraph 3 firmer and cite s.144B(6)”"
-              className="flex-1 resize-none px-2.5 py-1.5 text-xs bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#059669]/30 text-gray-900 dark:text-gray-100 disabled:opacity-60"
+              className="flex-1 resize-none px-2.5 py-1.5 text-xs bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-link/30 text-gray-900 dark:text-gray-100 disabled:opacity-60"
             />
             <div className="flex flex-col gap-1 shrink-0">
               <button
                 onClick={() => void submitEnhance()}
                 disabled={isEnhancing || !enhanceText.trim()}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#059669] text-white hover:bg-[#047857] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-action text-on-action hover:opacity-90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {isEnhancing ? <LoadingAnimation size="xs" /> : <CornerDownLeft className="w-3.5 h-3.5" />}
                 {isEnhancing ? 'Working…' : 'Apply'}
@@ -369,7 +369,7 @@ export function NoticePreview({ content, onContentChange, isGenerating, onClear,
           )}
 
           {/* Content with optional header */}
-          <div className="relative p-[20mm]">
+          <div className="relative p-6 xl:p-[20mm]">
             {/* Header / Letterhead */}
             {letterhead.header.enabled && (
               <div className={`mb-6 pb-3 border-b border-gray-300 dark:border-gray-600 ${headerAlignClass}`}>
@@ -402,17 +402,17 @@ export function NoticePreview({ content, onContentChange, isGenerating, onClear,
                 // clicked Copy/PDF. "Done" and Esc are the explicit exits.
                 onKeyDown={(e) => { if (e.key === 'Escape') setIsEditing(false); }}
                 autoFocus
-                className="w-full min-h-[200mm] font-serif text-[12px] leading-[1.8] text-gray-800 dark:text-gray-200 bg-transparent outline-none resize-none ring-2 ring-[#059669]/30 ring-inset rounded-sm p-2"
+                className="w-full min-h-[200mm] font-serif text-[12px] leading-[1.8] text-gray-800 dark:text-gray-200 bg-transparent outline-none resize-none ring-2 ring-link/30 ring-inset rounded-sm p-2"
                 style={{ fontFamily: "'Times New Roman', 'Georgia', serif" }}
               />
             ) : (
               <div
-                className="notice-body prose prose-sm max-w-none text-gray-800 dark:text-gray-200 dark:prose-invert prose-headings:font-bold prose-headings:text-[#1e3a8a] prose-h2:text-[13px] prose-h2:uppercase prose-h2:tracking-wide prose-h2:border-b prose-h2:border-gray-300 prose-h2:pb-1 prose-h3:text-[12px] prose-h3:text-gray-900 dark:prose-h3:text-gray-100 prose-p:leading-[1.7] prose-blockquote:border-l-4 prose-blockquote:border-[#1e3a8a]/30 prose-blockquote:bg-blue-50/40 dark:prose-blockquote:bg-blue-900/10 prose-blockquote:py-1 prose-blockquote:not-italic prose-table:text-[11px] prose-th:bg-[#1e3a8a] prose-th:text-white prose-th:py-1.5 prose-th:px-2 prose-td:border prose-td:border-gray-300 prose-td:py-1 prose-td:px-2"
+                className="notice-body prose prose-sm max-w-none text-gray-800 dark:text-gray-200 dark:prose-invert prose-headings:font-bold prose-headings:text-link prose-h2:text-[13px] prose-h2:uppercase prose-h2:tracking-wide prose-h2:border-b prose-h2:border-gray-300 prose-h2:pb-1 prose-h3:text-[12px] prose-h3:text-gray-900 dark:prose-h3:text-gray-100 prose-p:leading-[1.7] prose-blockquote:border-l-4 prose-blockquote:border-link/30 prose-blockquote:bg-blue-50/40 dark:prose-blockquote:bg-blue-900/10 prose-blockquote:py-1 prose-blockquote:not-italic prose-table:text-[11px] prose-th:bg-primary prose-th:text-white prose-th:py-1.5 prose-th:px-2 prose-td:border prose-td:border-gray-300 prose-td:py-1 prose-td:px-2"
                 style={{ fontFamily: "'Times New Roman', 'Georgia', serif", fontSize: '12px', lineHeight: 1.7 }}
               >
                 <Markdown remarkPlugins={[remarkGfm]}>{content}</Markdown>
                 {isGenerating && (
-                  <span className="inline-block w-0.5 h-4 bg-[#059669] animate-pulse ml-0.5 align-middle" />
+                  <span className="inline-block w-0.5 h-4 bg-link animate-pulse ml-0.5 align-middle" />
                 )}
               </div>
             )}

@@ -1,3 +1,4 @@
+import { Brand } from '../layout/Brand';
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { useAuth } from '../../contexts/AuthContext';
@@ -78,12 +79,12 @@ export function LoginPage({ onSwitchToSignup, onNeedsVerification, onForgotPassw
   };
 
   return (
-    <div className="min-h-screen flex dark:bg-[#0E0C0A] bg-gray-50">
+    <div className="min-h-screen flex bg-canvas">
       {/* Left panel — branding (hidden on mobile) */}
-      <div className="hidden lg:flex lg:w-[45%] relative overflow-hidden bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-700">
-        <div className="absolute -top-24 -left-24 w-96 h-96 bg-white/5 rounded-full" />
-        <div className="absolute -bottom-32 -right-32 w-[500px] h-[500px] bg-white/5 rounded-full" />
-        <div className="absolute top-1/3 right-12 w-48 h-48 bg-white/5 rounded-full" />
+      <div className="hidden lg:flex lg:w-[45%] relative overflow-hidden bg-rail">
+        <div className="absolute -top-24 -left-24 w-96 h-96 border border-rail-accent/20 rounded-full" />
+        <div className="absolute -bottom-32 -right-32 w-[500px] h-[500px] border border-rail-accent/20 rounded-full" />
+        <div className="absolute top-1/3 right-12 w-48 h-48 border border-rail-accent/20 rounded-full" />
 
         <div className="relative z-10 flex flex-col justify-center px-16 py-12">
           <motion.div
@@ -91,17 +92,12 @@ export function LoginPage({ onSwitchToSignup, onNeedsVerification, onForgotPassw
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <div className="flex items-center gap-3 mb-8">
-              <div className="bg-white rounded-full p-2 shadow-md">
-                <LoadingAnimation className="w-10 h-10" />
-              </div>
-              <span className="text-2xl font-bold text-white tracking-tight">Smartbiz AI</span>
-            </div>
+            <Brand className="mb-8 text-2xl text-white" />
 
             <h2 className="text-4xl font-bold text-white leading-tight mb-4">
               Your Intelligent<br />Tax Companion
             </h2>
-            <p className="text-emerald-100/80 text-lg mb-12 max-w-md">
+            <p className="text-white/80 text-lg mb-12 max-w-md">
               Navigate Indian tax laws with confidence. Get instant answers, draft notices, and calculate taxes with AI precision.
             </p>
 
@@ -115,7 +111,7 @@ export function LoginPage({ onSwitchToSignup, onNeedsVerification, onForgotPassw
                   className="flex items-center gap-3"
                 >
                   <div className="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center">
-                    <f.icon className="w-5 h-5 text-emerald-200" />
+                    <f.icon className="w-5 h-5 text-rail-accent" />
                   </div>
                   <span className="text-white/90 font-medium">{f.label}</span>
                 </motion.div>
@@ -133,10 +129,7 @@ export function LoginPage({ onSwitchToSignup, onNeedsVerification, onForgotPassw
           transition={{ duration: 0.5 }}
           className="w-full max-w-md"
         >
-          <div className="lg:hidden flex items-center gap-2 mb-8">
-            <LoadingAnimation className="w-10 h-10" />
-            <span className="text-xl font-bold text-gray-900 dark:text-white">Smartbiz AI</span>
-          </div>
+          <Brand className="mb-8 text-xl text-ink lg:hidden" />
 
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-1">
@@ -182,7 +175,7 @@ export function LoginPage({ onSwitchToSignup, onNeedsVerification, onForgotPassw
               <button
                 type="submit"
                 disabled={isSubmitting || otpCode.length < 4}
-                className="w-full py-3 px-4 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 text-white font-medium rounded-xl shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                className="w-full py-3 px-4 bg-action hover:opacity-90 text-on-action font-medium rounded-xl shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all"
               >
                 {isSubmitting ? 'Verifying…' : 'Sign in'}
               </button>
@@ -253,7 +246,7 @@ export function LoginPage({ onSwitchToSignup, onNeedsVerification, onForgotPassw
               whileTap={{ scale: 0.98 }}
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl shadow-lg shadow-emerald-600/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="w-full py-3.5 bg-action hover:opacity-90 text-on-action font-semibold rounded-xl shadow-lg shadow-emerald-600/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               {isSubmitting ? (
                 <LoadingAnimation size="sm" />

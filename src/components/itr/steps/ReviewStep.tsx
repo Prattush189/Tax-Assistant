@@ -301,7 +301,7 @@ export function ReviewStep({ draft, onChange, manager }: Props) {
           onClick={() => setShowHandoff(false)}
         >
           <div
-            className="bg-white dark:bg-[#1a1714] rounded-2xl shadow-2xl p-6 max-w-lg w-full border border-gray-200 dark:border-gray-800"
+            className="bg-panel rounded-2xl shadow-2xl p-6 max-w-lg w-full border border-gray-200 dark:border-gray-800"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-3 mb-4">

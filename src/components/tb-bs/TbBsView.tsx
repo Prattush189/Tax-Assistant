@@ -48,8 +48,8 @@ export function TbBsView({ manager }: Props) {
   const draft = manager.currentDraft.ui_payload ?? emptyTbBsDraft();
 
   return (
-    <div className="flex-1 flex flex-col md:flex-row overflow-hidden bg-gray-50 dark:bg-[#0E0C0A]">
-      <aside className="hidden md:flex w-64 border-r border-gray-200 dark:border-gray-800 bg-white dark:bg-[#151210] p-4 flex-col shrink-0">
+    <div className="flex-1 flex flex-col md:flex-row overflow-hidden bg-canvas">
+      <aside className="hidden md:flex w-64 border-r border-gray-200 dark:border-gray-800 bg-panel p-4 flex-col shrink-0">
         <div className="mb-4">
           <BackToList onClick={manager.clear} label="All statements" />
           <div className="flex items-center gap-2 mb-1">
@@ -77,7 +77,7 @@ export function TbBsView({ manager }: Props) {
                   className={cn(
                     'w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0',
                     isActive
-                      ? 'bg-emerald-500 text-white'
+                      ? 'bg-action text-on-action'
                       : isDone
                         ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400'
                         : 'bg-gray-100 dark:bg-gray-800 text-gray-400',
@@ -103,7 +103,7 @@ export function TbBsView({ manager }: Props) {
             <StepBody step={step} draft={draft} draftId={manager.currentId} onChange={updateDraft} />
           </div>
         </div>
-        <div className="shrink-0 border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-[#151210] p-3 flex items-center justify-between gap-2">
+        <div className="shrink-0 border-t border-gray-200 dark:border-gray-800 bg-panel p-3 flex items-center justify-between gap-2">
           <button onClick={goPrev} disabled={!canGoPrev} className={cn('flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-xl transition-colors', canGoPrev ? 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800' : 'text-gray-300 dark:text-gray-600 cursor-not-allowed')}>
             <ChevronLeft className="w-4 h-4" /> Back
           </button>
@@ -169,7 +169,7 @@ function NoDraftSelected({ manager }: { manager: TbBsManager }) {
           </p>
         </div>
 
-        <div className="bg-white dark:bg-[#1a1714] border border-gray-200 dark:border-gray-800 rounded-2xl p-6 space-y-4">
+        <div className="bg-panel border border-gray-200 dark:border-gray-800 rounded-2xl p-6 space-y-4">
           <div>
             <label className="block text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Draft name</label>
             <input

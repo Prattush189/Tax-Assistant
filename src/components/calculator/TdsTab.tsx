@@ -165,7 +165,7 @@ export function TdsTab() {
                 className={cn(
                   'flex-1 px-2 py-1.5 text-xs font-medium rounded-md transition-colors',
                   category === opt.value
-                    ? 'bg-emerald-500 text-white shadow-sm'
+                    ? 'bg-action text-on-action shadow-sm'
                     : 'text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200',
                 )}
                 title={`Form ${opt.form}`}

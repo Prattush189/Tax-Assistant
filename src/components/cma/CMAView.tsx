@@ -66,9 +66,9 @@ export function CMAView({ manager }: Props) {
   const draft = manager.currentDraft.ui_payload ?? emptyDraft();
 
   return (
-    <div className="flex-1 flex flex-col md:flex-row overflow-hidden bg-gray-50 dark:bg-[#0E0C0A]">
+    <div className="flex-1 flex flex-col md:flex-row overflow-hidden bg-canvas">
       {/* Left rail — step navigation */}
-      <aside className="hidden md:flex w-64 border-r border-gray-200 dark:border-gray-800 bg-white dark:bg-[#151210] p-4 flex-col shrink-0">
+      <aside className="hidden md:flex w-64 border-r border-gray-200 dark:border-gray-800 bg-panel p-4 flex-col shrink-0">
         <div className="mb-4">
           <BackToList onClick={manager.clear} label="All CMA reports" />
           <div className="flex items-center gap-2 mb-1">
@@ -96,7 +96,7 @@ export function CMAView({ manager }: Props) {
                   className={cn(
                     'w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0',
                     isActive
-                      ? 'bg-emerald-500 text-white'
+                      ? 'bg-action text-on-action'
                       : isDone
                         ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400'
                         : 'bg-gray-100 dark:bg-gray-800 text-gray-400',
@@ -130,7 +130,7 @@ export function CMAView({ manager }: Props) {
           </div>
         </div>
         {/* Bottom nav */}
-        <div className="shrink-0 border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-[#151210] p-3 flex items-center justify-between gap-2">
+        <div className="shrink-0 border-t border-gray-200 dark:border-gray-800 bg-panel p-3 flex items-center justify-between gap-2">
           <button
             onClick={goPrev}
             disabled={!canGoPrev}
@@ -227,7 +227,7 @@ function NoDraftSelected({ manager }: { manager: CMAManager }) {
           </p>
         </div>
 
-        <div className="bg-white dark:bg-[#1a1714] border border-gray-200 dark:border-gray-800 rounded-2xl p-6 space-y-4">
+        <div className="bg-panel border border-gray-200 dark:border-gray-800 rounded-2xl p-6 space-y-4">
           <div>
             <label className="block text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">
               Draft name

@@ -82,7 +82,7 @@ export function Form16ImportDialog({ open, onClose, onImported }: Props) {
       onClick={phase !== 'uploading' ? onClose : undefined}
     >
       <div
-        className="bg-white dark:bg-[#1a1714] rounded-2xl shadow-2xl max-w-lg w-full border border-gray-200 dark:border-gray-800 max-h-[90vh] overflow-y-auto"
+        className="bg-panel rounded-2xl shadow-2xl max-w-lg w-full border border-gray-200 dark:border-gray-800 max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

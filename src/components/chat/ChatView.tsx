@@ -219,7 +219,7 @@ export function ChatView({ isPluginMode: _isPluginMode, chatManager, onNavigate 
     >
       {/* Drag overlay */}
       {isDragOver && (
-        <div className="absolute inset-3 z-20 rounded-3xl bg-white/85 dark:bg-[#0E0C0A]/85 backdrop-blur-md border-2 border-dashed border-emerald-400/80 dark:border-emerald-600/80 flex items-center justify-center pointer-events-none">
+        <div className="absolute inset-3 z-20 rounded-3xl bg-white/85 dark:bg-surface-darker/85 backdrop-blur-md border-2 border-dashed border-emerald-400/80 dark:border-emerald-600/80 flex items-center justify-center pointer-events-none">
           <div className="flex flex-col items-center gap-3 text-center">
             <div className="w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center">
               <Upload className="w-7 h-7 text-emerald-600 dark:text-emerald-400" />
@@ -247,7 +247,7 @@ export function ChatView({ isPluginMode: _isPluginMode, chatManager, onNavigate 
               <div className="relative">
                 <div className="absolute -inset-4 rounded-full bg-emerald-400/20 dark:bg-emerald-500/10 blur-2xl" aria-hidden />
                 <div className="relative w-16 h-16 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700/70 shadow-sm flex items-center justify-center">
-                  <img src="/logoAI.png" alt="Smartbiz AI" className="w-10 h-10 object-contain" />
+                  <span className="brand-mark size-10 bg-action" role="img" aria-label="Smartbiz AI" />
                 </div>
               </div>
               <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-gray-900 dark:text-white">

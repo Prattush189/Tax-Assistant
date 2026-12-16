@@ -74,9 +74,9 @@ export function BoardResolutionView({ manager }: Props) {
   }
 
   return (
-    <div className="flex-1 flex flex-col md:flex-row overflow-hidden bg-gray-50 dark:bg-[#0E0C0A]">
+    <div className="flex-1 flex flex-col md:flex-row overflow-hidden bg-canvas">
       {/* Progress rail (desktop) */}
-      <aside className="hidden md:flex w-64 border-r border-gray-200 dark:border-gray-800 bg-white dark:bg-[#151210] p-4 flex-col shrink-0">
+      <aside className="hidden md:flex w-64 border-r border-gray-200 dark:border-gray-800 bg-panel p-4 flex-col shrink-0">
         <div className="mb-4">
           <div className="flex items-center gap-2 mb-1">
             <Gavel className="w-4 h-4 text-emerald-500" />
@@ -105,7 +105,7 @@ export function BoardResolutionView({ manager }: Props) {
                   className={cn(
                     'w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0',
                     isActive
-                      ? 'bg-emerald-500 text-white'
+                      ? 'bg-action text-on-action'
                       : isDone
                         ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400'
                         : 'bg-gray-100 dark:bg-gray-800 text-gray-400',
@@ -140,7 +140,7 @@ export function BoardResolutionView({ manager }: Props) {
           </div>
         </div>
         {/* Step nav */}
-        <div className="shrink-0 border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-[#151210] p-3 flex items-center justify-between gap-2">
+        <div className="shrink-0 border-t border-gray-200 dark:border-gray-800 bg-panel p-3 flex items-center justify-between gap-2">
           <button
             onClick={goPrev}
             disabled={!canGoPrev}
@@ -243,7 +243,7 @@ function NoDraftSelected({ manager }: { manager: BoardResolutionManager }) {
           </p>
         </div>
 
-        <div className="bg-white dark:bg-[#1a1714] border border-gray-200 dark:border-gray-800 rounded-2xl p-6 space-y-5">
+        <div className="bg-panel border border-gray-200 dark:border-gray-800 rounded-2xl p-6 space-y-5">
           <div>
             <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-3">Pick a template</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

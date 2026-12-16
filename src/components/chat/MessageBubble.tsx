@@ -48,7 +48,7 @@ function ExternalLink({ href, children }: { href?: string; children?: React.Reac
               </button>
               <button
                 onClick={() => { window.open(href, '_blank', 'noopener,noreferrer'); setShowDialog(false); }}
-                className="px-4 py-2 text-sm rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition-colors"
+                className="px-4 py-2 text-sm rounded-lg bg-action text-on-action hover:opacity-90 transition-colors"
               >
                 Open
               </button>
@@ -111,7 +111,7 @@ function PdfDocBlock({ title, body }: { title: string; body: string }) {
           type="button"
           onClick={() => void download()}
           disabled={busy}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg bg-action text-on-action hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
         >
           {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
           Download PDF
@@ -178,7 +178,7 @@ function StreamingWrapper({ children, isStreaming }: { children: React.ReactNode
       {children}
       {showOverlay && (
         <div
-          className="absolute bottom-0 left-0 right-0 h-10 pointer-events-none bg-gradient-to-t from-gray-50 dark:from-[#0E0C0A] to-transparent"
+          className="absolute bottom-0 left-0 right-0 h-10 pointer-events-none bg-gradient-to-t from-gray-50 dark:from-surface-darker to-transparent"
           style={{
             opacity: isStreaming ? 1 : 0,
             transition: 'opacity 0.5s ease-out',
@@ -279,7 +279,7 @@ export function MessageBubble({ message, chatId, onContinue, isLastModel, isLoad
     <div className="flex gap-3 sm:gap-4 group/model animate-[fadeSlideIn_0.3s_ease-out]">
       {/* Assistant mark */}
       <div className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700/70 shadow-sm">
-        <img src="/logoAI.png" alt="" className="w-5 h-5 object-contain" />
+        <span className="brand-mark size-5 bg-action" aria-hidden="true" />
       </div>
 
       <div className="flex-1 min-w-0 pt-0.5">

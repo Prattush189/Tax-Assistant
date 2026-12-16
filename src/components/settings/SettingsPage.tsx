@@ -119,7 +119,7 @@ function TokenBudgetBar({ tokens, credits, plan, trialDaysLeft, planExpiresAt }:
     pct >= 90 ? 'bg-red-500' :
     pct >= 75 ? 'bg-amber-500' :
     pct >= 50 ? 'bg-yellow-500' :
-    'bg-[#0D9668] dark:bg-[#2DD4A0]';
+    'bg-action';
 
   // Credits are the user-facing unit (1 credit = 10,000 weighted
   // tokens); fall back to deriving them if an older server omits them.
@@ -283,14 +283,14 @@ function UsageBar({
     pct >= 90 ? 'bg-red-500' :
     pct >= 75 ? 'bg-amber-500' :
     pct >= 50 ? 'bg-yellow-500' :
-    'bg-[#0D9668] dark:bg-[#2DD4A0]';
+    'bg-action';
   const periodLabel = period === 'day' ? '/day' : '';
 
   return (
     <div className="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4">
       <div className="flex items-center gap-2 mb-3">
-        <div className="w-8 h-8 rounded-lg bg-[#0D9668]/10 dark:bg-[#0D9668]/20 flex items-center justify-center shrink-0">
-          <Icon className="w-4 h-4 text-[#0D9668] dark:text-[#2DD4A0]" />
+        <div className="w-8 h-8 rounded-lg bg-primary/10 dark:bg-primary/20 flex items-center justify-center shrink-0">
+          <Icon className="w-4 h-4 text-link" />
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-xs font-medium text-gray-600 dark:text-gray-400 truncate">{label}</p>
@@ -747,7 +747,7 @@ function BillingTab({ userName, userEmail }: { userName: string; userEmail: stri
                 )}
               </div>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                Plan: <span className="font-semibold text-[#0D9668] dark:text-[#2DD4A0] capitalize">{usage.plan}</span>
+                Plan: <span className="font-semibold text-link capitalize">{usage.plan}</span>
                 {usage.planExpiresAt && (
                   <span className="ml-2 text-gray-400">
                     · Renews {new Date(usage.planExpiresAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
@@ -870,7 +870,7 @@ function BillingTab({ userName, userEmail }: { userName: string; userEmail: stri
                       <div className="flex items-center gap-2 shrink-0">
                         <button
                           onClick={() => handleReceipt(payData)}
-                          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#0D9668] dark:text-[#2DD4A0] bg-[#0D9668]/10 dark:bg-[#0D9668]/20 rounded-lg hover:bg-[#0D9668]/20 dark:hover:bg-[#0D9668]/30 transition-colors"
+                          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-link bg-primary/10 dark:bg-primary/20 rounded-lg hover:bg-primary/20 dark:hover:bg-primary/30 transition-colors"
                           title="Download Receipt"
                         >
                           <Download className="w-3.5 h-3.5" /> Receipt

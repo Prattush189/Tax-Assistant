@@ -41,7 +41,7 @@ export function ProfilePicker({ manager }: Props) {
           </p>
         </div>
 
-        <div className="bg-white dark:bg-[#1a1714] border border-gray-200 dark:border-gray-800 rounded-2xl p-6 space-y-5">
+        <div className="bg-panel border border-gray-200 dark:border-gray-800 rounded-2xl p-6 space-y-5">
           <div>
             <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-2">New profile</h3>
             <p className="text-[11px] text-gray-500 dark:text-gray-500 mb-3">

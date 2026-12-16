@@ -45,13 +45,8 @@ import { ProfileView } from './components/profile/ProfileView';
 import { TaxCalculatorProvider } from './contexts/TaxCalculatorContext';
 import type { ParentToIframeMessage } from './lib/pluginProtocol';
 import { cn } from './lib/utils';
-import { onNavigateRequest } from './lib/appNavigation';
-
-type ActiveView = 'chat' | 'calculator' | 'dashboard' | 'admin' | 'plan' | 'notices' | 'settings' | 'itr' | 'profile' | 'board_resolutions' | 'partnership_deeds' | 'bank_statements' | 'ledger_scrutiny' | 'cma' | 'tb_bs';
-
-// Every view can be restored after a reload. Access is enforced where each
-// view renders (e.g. the paid-Books redirect below for cma / tb_bs).
-const RESTORABLE_VIEWS: ActiveView[] = ['chat', 'calculator', 'dashboard', 'admin', 'plan', 'notices', 'settings', 'itr', 'profile', 'board_resolutions', 'partnership_deeds', 'bank_statements', 'ledger_scrutiny', 'cma', 'tb_bs'];
+import { Workspace } from './components/layout/Workspace';
+import { isWorkspaceView, onNavigateRequest, type ActiveView } from './lib/appNavigation';
 
 /**
  * Dispatches SET_VIEW / SET_CALCULATOR_TAB / LOGOUT into local state.
@@ -94,8 +89,9 @@ function AppContent() {
   const { isDarkMode, toggleTheme, setIsDarkMode } = useTheme();
   const { isPluginMode } = usePluginMode(setIsDarkMode);
   const [activeView, setActiveView] = useState<ActiveView>(() => {
-    const saved = localStorage.getItem('activeView') as ActiveView | null;
-    return saved && RESTORABLE_VIEWS.includes(saved) ? saved : 'chat';
+    const saved = localStorage.getItem('activeView');
+    if (isPluginMode && (!saved || saved === 'home')) return 'chat';
+    return isWorkspaceView(saved) ? saved : 'home';
   });
   const [calculatorTab, setCalculatorTab] = useState<CalculatorTab>('income');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -103,13 +99,14 @@ function AppContent() {
 
   const navigateTo = useCallback((view: ActiveView) => {
     localStorage.setItem('activeView', view);
+    setIsSidebarOpen(false);
     setActiveView(view);
   }, []);
 
   // Deep components (ProLock, wizard upgrade links) ask for a view via
   // requestNavigate() instead of prop-drilling navigateTo.
   useEffect(() => onNavigateRequest((view) => {
-    if (RESTORABLE_VIEWS.includes(view as ActiveView)) navigateTo(view as ActiveView);
+    if (isWorkspaceView(view)) navigateTo(view);
   }), [navigateTo]);
 
   const chatManager = useChatManager();
@@ -160,14 +157,40 @@ function AppContent() {
     new Date() > new Date(user.trial_ends_at);
   const profileManager = useProfileManager(!!user);
 
+  const openIncomeTax = () => {
+    setCalculatorTab('income');
+    navigateTo('calculator');
+  };
+
+  // Reopening the active item must preserve any pending edits or live stream.
+  const resumeWork = (view: ActiveView, id: string) => {
+    const sources: Partial<Record<ActiveView, [string | null, (id: string) => void]>> = {
+      chat: [chatManager.currentChatId, chatManager.switchChat],
+      profile: [profileManager.currentProfileId, profileManager.loadProfile],
+      notices: [noticeDrafter.currentNoticeId, noticeDrafter.loadNotice],
+      board_resolutions: [boardResolutionManager.currentDraftId, boardResolutionManager.loadDraft],
+      partnership_deeds: [partnershipDeedManager.currentDraftId, partnershipDeedManager.loadDraft],
+      bank_statements: [bankStatementManager.currentId, bankStatementManager.load],
+      ledger_scrutiny: [ledgerScrutinyManager.currentId, ledgerScrutinyManager.load],
+      itr: [itrManager.currentDraftId, itrManager.loadDraft],
+      cma: [cmaManager.currentId, cmaManager.load],
+      tb_bs: [tbBsManager.currentId, tbBsManager.load],
+    };
+    const source = sources[view];
+    if (source && source[0] !== id) source[1](id);
+    navigateTo(view);
+  };
+
   return (
     <div className={cn(
-      "flex h-screen bg-gray-50 dark:bg-[#0E0C0A] font-sans text-gray-900 dark:text-gray-100 overflow-hidden transition-colors duration-300",
+      "flex h-dvh bg-canvas font-sans text-ink overflow-hidden transition-colors duration-300",
       isPluginMode && "rounded-2xl border border-gray-200 dark:border-gray-800"
     )}>
       {!isPluginMode && (
         <Sidebar
           isOpen={isSidebarOpen}
+          isDarkMode={isDarkMode}
+          onToggleTheme={toggleTheme}
           onClose={() => setIsSidebarOpen(false)}
           chatList={chatManager.chatList}
           currentChatId={chatManager.currentChatId}
@@ -229,16 +252,12 @@ function AppContent() {
         />
       )}
       <TaxCalculatorProvider>
-        <main className="flex-1 flex flex-col relative min-w-0 min-h-0 h-screen">
+        <main className="flex-1 flex flex-col relative min-w-0 min-h-0 h-dvh">
           <Header
             isPluginMode={isPluginMode}
             isDarkMode={isDarkMode}
             onToggleTheme={toggleTheme}
             onOpenSidebar={() => setIsSidebarOpen(true)}
-            user={user}
-            onLogout={logout}
-            activeView={activeView}
-            onViewChange={navigateTo}
           />
           <AnimatePresence mode="wait">
             <motion.div
@@ -249,9 +268,33 @@ function AppContent() {
               transition={{ duration: 0.15 }}
               className="flex-1 flex flex-col min-h-0"
             >
+              {activeView === 'home' && (
+                <Workspace
+                  name={user?.name ?? ''}
+                  items={{
+                    chat: chatManager.chatList,
+                    profile: profileManager.profiles,
+                    notices: noticeDrafter.notices,
+                    bank_statements: bankStatementManager.statements,
+                    ledger_scrutiny: ledgerScrutinyManager.jobs,
+                    board_resolutions: boardResolutionManager.drafts,
+                    partnership_deeds: partnershipDeedManager.drafts,
+                    itr: canAccessItr ? itrManager.drafts : undefined,
+                    cma: canAccessPaidBooks ? cmaManager.drafts : undefined,
+                    tb_bs: canAccessPaidBooks ? tbBsManager.drafts : undefined,
+                  }}
+                  onResume={resumeWork}
+                  onNavigate={navigateTo}
+                  onCalculate={openIncomeTax}
+                  onAnalyse={() => {
+                    if (!bankStatementManager.hasInProgressJob) bankStatementManager.clear();
+                    navigateTo('bank_statements');
+                  }}
+                />
+              )}
               {activeView === 'chat' && <ChatView isPluginMode={isPluginMode} chatManager={chatManager} onNavigate={(v) => navigateTo(v as ActiveView)} />}
               {activeView === 'calculator' && <CalculatorView activeTab={calculatorTab} />}
-              {activeView === 'dashboard' && <DashboardView />}
+              {activeView === 'dashboard' && <DashboardView onCalculate={openIncomeTax} />}
               {activeView === 'admin' && user?.role === 'admin' && <AdminDashboard />}
               {activeView === 'plan' && <PlanPage />}
               {activeView === 'notices' && (

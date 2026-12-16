@@ -72,7 +72,7 @@ export function VerifyEmailPage({ email, onBack, onVerified }: VerifyEmailPagePr
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-[#0E0C0A] p-6">
+    <div className="min-h-screen flex items-center justify-center bg-canvas p-6">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -126,7 +126,7 @@ export function VerifyEmailPage({ email, onBack, onVerified }: VerifyEmailPagePr
             whileTap={{ scale: 0.98 }}
             type="submit"
             disabled={isSubmitting || code.length !== 6}
-            className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl shadow-lg shadow-emerald-600/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="w-full py-3.5 bg-action hover:opacity-90 text-on-action font-semibold rounded-xl shadow-lg shadow-emerald-600/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             {isSubmitting ? <LoadingAnimation size="sm" /> : 'Verify & Continue'}
           </motion.button>

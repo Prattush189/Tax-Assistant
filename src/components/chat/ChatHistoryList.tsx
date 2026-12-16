@@ -150,7 +150,7 @@ export function ChatHistoryList({ chatList, currentChatId, deletingId, onSwitch,
   return (
     <div className="flex flex-col min-h-0">
       {/* Search */}
-      <div className="px-1 pb-2 pt-1 sticky -top-2 z-10 bg-white dark:bg-[#151210]">
+      <div className="px-1 pb-2 pt-1 sticky top-0 z-10 bg-rail">
         <div className="relative group/search">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
           <input

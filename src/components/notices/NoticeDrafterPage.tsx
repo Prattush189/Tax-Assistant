@@ -12,8 +12,8 @@ export function NoticeDrafterPage({ drafter }: NoticeDrafterPageProps) {
     <div className="flex-1 flex flex-col min-h-0">
       {/* Page Header */}
       <div className="px-4 lg:px-6 py-3 border-b border-gray-200/50 dark:border-gray-800/50 flex items-center gap-3 shrink-0">
-        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#059669]/20 to-[#047857]/20 flex items-center justify-center">
-          <FileText className="w-4 h-4 text-[#059669]" />
+        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-link/20 to-primary-dark/20 flex items-center justify-center">
+          <FileText className="w-4 h-4 text-link" />
         </div>
         <div className="flex-1">
           <h1 className="text-base font-bold text-gray-800 dark:text-gray-100">Notice Drafter</h1>

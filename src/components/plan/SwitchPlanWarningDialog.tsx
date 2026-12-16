@@ -59,7 +59,7 @@ export function SwitchPlanWarningDialog({ fromPlan, toPlan, onConfirm, onCancel 
           <button
             type="button"
             onClick={onConfirm}
-            className="px-4 py-2 text-sm font-semibold text-white bg-[#0D9668] hover:bg-[#0A7B55] rounded-lg transition-colors"
+            className="px-4 py-2 text-sm font-semibold text-white bg-primary hover:bg-primary-dark rounded-lg transition-colors"
           >
             Continue with {toPlan}
           </button>

@@ -99,7 +99,7 @@ export function PluginAuthBridge({ children }: PluginAuthBridgeProps) {
   // AuthContext still validating stored token
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-[#0E0C0A]">
+      <div className="min-h-screen flex items-center justify-center bg-canvas">
         <div className="flex flex-col items-center gap-4">
           <LoadingAnimation size="md" />
           <p className="text-gray-500 dark:text-gray-400 text-sm">Loading…</p>
@@ -110,7 +110,7 @@ export function PluginAuthBridge({ children }: PluginAuthBridgeProps) {
 
   if (bridge.status === 'idle' || bridge.status === 'handshaking') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-[#0E0C0A]">
+      <div className="min-h-screen flex items-center justify-center bg-canvas">
         <div className="flex flex-col items-center gap-4 max-w-xs text-center px-6">
           <LoadingAnimation size="md" />
           <p className="text-gray-600 dark:text-gray-300 text-sm font-medium">
@@ -131,7 +131,7 @@ export function PluginAuthBridge({ children }: PluginAuthBridgeProps) {
         : 'Please sign in to continue.';
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-[#0E0C0A]">
+    <div className="min-h-screen flex flex-col bg-canvas">
       <div className="mx-4 mt-4 px-4 py-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 rounded-lg shrink-0">
         <p className="text-xs text-amber-700 dark:text-amber-300">{fallbackMessage}</p>
       </div>

@@ -28,7 +28,7 @@ export function LoadingAnimation({ size = 'md', className }: LoadingAnimationPro
     <img
       src="/loading.webp"
       alt="Loading"
-      className={cn('object-contain pointer-events-none select-none', sizeMap[size], className)}
+      className={cn('object-contain pointer-events-none select-none hue-rotate-[57deg] dark:hue-rotate-[-118deg]', sizeMap[size], className)}
       draggable={false}
     />
   );

@@ -38,19 +38,19 @@ export function LegalView({ activeView, onViewChange, children }: Props) {
                 className={cn(
                   'flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg transition-all whitespace-nowrap shrink-0',
                   isActive
-                    ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/30'
+                    ? 'bg-banner text-banner-ink ring-1 ring-rail-accent/40'
                     : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800/50',
                 )}
               >
-                <Icon className={cn('w-4 h-4', isActive && 'text-emerald-500')} />
+                <Icon className="size-4" />
                 {tab.label}
                 {tab.ai && (
                   <span
                     className={cn(
                       'ml-0.5 text-[9px] font-bold tracking-wider px-1 py-0.5 rounded border leading-none',
                       isActive
-                        ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 border-emerald-300/60 dark:border-emerald-700/60'
-                        : 'bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-300 border-purple-200 dark:border-purple-800/60',
+                        ? 'border-rail-accent/50 text-banner-ink'
+                        : 'border-rule text-muted',
                     )}
                     title="Uses AI"
                   >AI</span>

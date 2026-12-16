@@ -100,9 +100,9 @@ const plans = [
       'Writing style customization',
       'Priority support',
     ],
-    gradient: 'from-[#0D9668] to-[#0A7B55]',
-    shadow: 'shadow-[#0D9668]/20',
-    ring: 'ring-[#0D9668] dark:ring-[#0A7B55]',
+    gradient: 'from-primary to-primary-dark',
+    shadow: 'shadow-primary/20',
+    ring: 'ring-primary dark:ring-primary-dark',
     popular: true,
   },
   {
@@ -183,8 +183,8 @@ function PaymentSuccessDialog({
 
         {/* Success icon */}
         <div className="flex justify-center mb-4">
-          <div className="w-16 h-16 rounded-full bg-[#0D9668]/10 dark:bg-[#0D9668]/20 flex items-center justify-center">
-            <CheckCircle2 className="w-9 h-9 text-[#0D9668] dark:text-[#2DD4A0]" />
+          <div className="w-16 h-16 rounded-full bg-primary/10 dark:bg-primary/20 flex items-center justify-center">
+            <CheckCircle2 className="w-9 h-9 text-link" />
           </div>
         </div>
 
@@ -216,7 +216,7 @@ function PaymentSuccessDialog({
             </div>
             <div className="flex justify-between pt-1 border-t border-gray-200 dark:border-gray-700">
               <span className="text-sm font-bold text-gray-800 dark:text-white">Total Paid</span>
-              <span className="text-sm font-bold text-[#0D9668] dark:text-[#2DD4A0]">₹{total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+              <span className="text-sm font-bold text-link">₹{total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
             </div>
           </div>
         </div>
@@ -225,7 +225,7 @@ function PaymentSuccessDialog({
         <div className="grid grid-cols-2 gap-3">
           <button
             onClick={handleReceipt}
-            className="flex items-center justify-center gap-2 px-4 py-2.5 bg-[#0D9668]/10 dark:bg-[#0D9668]/20 text-[#0D9668] dark:text-[#2DD4A0] rounded-xl text-sm font-semibold hover:bg-[#0D9668]/20 dark:hover:bg-[#0D9668]/30 transition-colors"
+            className="flex items-center justify-center gap-2 px-4 py-2.5 bg-primary/10 dark:bg-primary/20 text-link rounded-xl text-sm font-semibold hover:bg-primary/20 dark:hover:bg-primary/30 transition-colors"
           >
             <Download className="w-4 h-4" />
             Receipt
@@ -323,7 +323,7 @@ function CreditGuide({ estimates, offer }: { estimates?: Record<string, number>;
               {factor < 1 && (
                 <><span aria-hidden="true" className="line-through tabular-nums text-gray-400 dark:text-gray-500">{n}</span>{' '}</>
               )}
-              <span className="font-bold tabular-nums text-[#0D9668] dark:text-[#2DD4A0]">{creditsLabel(now)}</span>
+              <span className="font-bold tabular-nums text-link">{creditsLabel(now)}</span>
               {factor < 1 && <span className="sr-only"> (was {n})</span>}
               <span className="text-gray-400"> = </span>1 {label}
             </p>
@@ -398,7 +398,7 @@ export function PlanPage() {
           name: user?.name ?? '',
           email: user?.email ?? '',
         },
-        theme: { color: '#0D9668' },
+        theme: { color: '#1c4066' },
         modal: {
           ondismiss: () => setPaying(null),
         },
@@ -536,12 +536,12 @@ export function PlanPage() {
                   isCurrent
                     ? `${plan.ring} ring-2`
                     : 'border-gray-200 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-700',
-                  plan.popular && !isCurrent && 'border-[#0D9668]/50 dark:border-[#0A7B55]/50'
+                  plan.popular && !isCurrent && 'border-primary/50 dark:border-primary-dark/50'
                 )}
               >
                 {/* Popular badge */}
                 {plan.popular && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 bg-gradient-to-r from-[#0D9668] to-[#0A7B55] text-white text-xs font-bold rounded-full whitespace-nowrap">
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 bg-gradient-to-r from-primary to-primary-dark text-white text-xs font-bold rounded-full whitespace-nowrap">
                     MOST POPULAR
                   </div>
                 )}
@@ -612,7 +612,7 @@ export function PlanPage() {
                       <li key={i} className="flex items-start gap-2 text-sm text-gray-600 dark:text-gray-300">
                         <Check className={cn(
                           'w-4 h-4 shrink-0 mt-0.5',
-                          isCurrent ? 'text-[#0D9668]' : 'text-gray-400'
+                          isCurrent ? 'text-link' : 'text-gray-400'
                         )} />
                         <span>{feature}</span>
                       </li>
@@ -622,7 +622,7 @@ export function PlanPage() {
 
                 {/* CTA Button */}
                 {isCurrent ? (
-                  <div className="w-full py-3 text-center text-sm font-semibold text-[#0A7B55] dark:text-[#2DD4A0] bg-[#0D9668]/10 dark:bg-[#0A7B55]/10 rounded-xl flex items-center justify-center gap-2">
+                  <div className="w-full py-3 text-center text-sm font-semibold text-link bg-primary/10 dark:bg-primary-dark/10 rounded-xl flex items-center justify-center gap-2">
                     <BadgeCheck className="w-4 h-4" />
                     Current Plan
                   </div>

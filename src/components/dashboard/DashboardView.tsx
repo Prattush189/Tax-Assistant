@@ -4,14 +4,14 @@ import { TaxWaterfallChart } from './TaxWaterfallChart';
 import { TaxSummaryCards } from './TaxSummaryCards';
 import { RegimeComparison } from '../calculator/RegimeComparison';
 import { ProfileSelector } from '../calculator/ProfileSelector';
-import { motion } from 'motion/react';
+import { motion, type Variants } from 'motion/react';
 import { LayoutDashboard } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
 import { calculateIncomeTax } from '../../lib/taxEngine';
 import { getTaxRules, SUPPORTED_FY } from '../../data/taxRules';
 import { formatINR } from '../../lib/utils';
 
-export function DashboardView() {
+export function DashboardView({ onCalculate }: { onCalculate: () => void }) {
   const { grossSalary, otherIncome, oldResult, newResult, fy, ageCategory, deductions } = useTaxCalculator();
 
   const betterResult = newResult.totalTax <= oldResult.totalTax ? newResult : oldResult;
@@ -65,15 +65,18 @@ export function DashboardView() {
         transition={{ duration: 0.4, ease: "easeOut" }}
         className="flex-1 flex flex-col items-center justify-center gap-6 p-8"
       >
-        <div className="w-24 h-24 bg-gradient-to-br from-blue-100 to-indigo-100 dark:from-blue-900/40 dark:to-indigo-900/40 rounded-3xl flex items-center justify-center animate-bounce shadow-xl shadow-blue-500/10 dark:shadow-blue-900/20 border border-blue-200/50 dark:border-blue-800/50">
-          <LayoutDashboard className="w-12 h-12 text-blue-600 dark:text-blue-400" />
+        <div className="grid size-16 place-items-center rounded-2xl bg-banner text-banner-ink">
+          <LayoutDashboard className="size-8" />
         </div>
         <div className="space-y-3 text-center max-w-md">
-          <h3 className="text-2xl font-bold text-gray-800 dark:text-gray-100">Your Personalised Dashboard</h3>
+          <h3 className="text-2xl font-semibold text-ink">Tax summary</h3>
           <p className="text-gray-500 dark:text-gray-400 text-base leading-relaxed">
-            Enter your gross income in the <span className="font-semibold text-blue-600 dark:text-blue-400">Calculator</span> tab to generate your tax breakdown, regime comparison, and visual charts.
+            Enter your income to see your tax breakdown and compare regimes.
           </p>
         </div>
+        <button onClick={onCalculate} className="rounded-lg bg-action px-4 py-3 text-sm font-semibold text-on-action hover:opacity-90">
+          Open income tax calculator
+        </button>
       </motion.div>
     );
   }
@@ -86,7 +89,7 @@ export function DashboardView() {
     }
   };
 
-  const itemVariants = {
+  const itemVariants: Variants = {
     hidden: { opacity: 0, y: 20 },
     visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } }
   };
@@ -103,7 +106,7 @@ export function DashboardView() {
         <ProfileSelector />
 
         <motion.div variants={itemVariants} className="bg-white/50 dark:bg-gray-900/50 backdrop-blur-md p-4 rounded-2xl border border-gray-200/60 dark:border-gray-800/60 shadow-sm">
-          <h2 className="text-xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400 bg-clip-text text-transparent">Tax Dashboard</h2>
+          <h2 className="text-xl font-semibold text-ink">Tax summary</h2>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 font-medium">
             Based on {betterLabel} — FY {fy}
           </p>

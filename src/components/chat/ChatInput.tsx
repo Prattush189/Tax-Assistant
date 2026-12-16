@@ -140,7 +140,7 @@ export function ChatInput({
   return (
     // No hard top border: the conversation fades into the composer, which
     // floats as a card.
-    <div className="shrink-0 px-3 pb-3 pt-2 sm:px-6 sm:pb-4 bg-gradient-to-t from-gray-50 via-gray-50 to-transparent dark:from-[#0E0C0A] dark:via-[#0E0C0A]">
+    <div className="shrink-0 px-3 pb-3 pt-2 sm:px-6 sm:pb-4 bg-gradient-to-t from-gray-50 via-gray-50 to-transparent dark:from-surface-darker dark:via-surface-darker">
       <div className="max-w-3xl mx-auto">
         <input
           ref={fileInputRef}
@@ -351,7 +351,7 @@ export function ChatInput({
               className={cn(
                 'ml-auto md:ml-0 h-9 w-9 inline-flex items-center justify-center rounded-full transition-all shrink-0',
                 canSend
-                  ? 'text-white bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-600/25'
+                  ? 'text-on-action bg-action hover:opacity-90 shadow-md shadow-emerald-600/25'
                   : 'text-gray-400 bg-gray-100 dark:bg-gray-800 dark:text-gray-600 cursor-not-allowed',
               )}
               title={isUploading ? 'Wait for the document to finish reading' : 'Send message'}

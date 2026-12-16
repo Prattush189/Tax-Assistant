@@ -82,9 +82,9 @@ export function ProfileView({ manager }: Props) {
   const showAyPicker = currentSubTab?.perAy ?? false;
 
   return (
-    <div className="flex-1 flex flex-col md:flex-row overflow-hidden bg-gray-50 dark:bg-[#0E0C0A]">
+    <div className="flex-1 flex flex-col md:flex-row overflow-hidden bg-canvas">
       {/* Inner sidebar */}
-      <aside className="hidden md:flex w-64 border-r border-gray-200 dark:border-gray-800 bg-white dark:bg-[#151210] p-4 flex-col shrink-0">
+      <aside className="hidden md:flex w-64 border-r border-gray-200 dark:border-gray-800 bg-panel p-4 flex-col shrink-0">
         <div className="mb-4">
           <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Profile</p>
           <input
@@ -129,7 +129,7 @@ export function ProfileView({ manager }: Props) {
       {/* Main content */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Top bar with AY picker when relevant */}
-        <div className="shrink-0 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-[#151210] p-3 flex items-center justify-between gap-4">
+        <div className="shrink-0 border-b border-gray-200 dark:border-gray-800 bg-panel p-3 flex items-center justify-between gap-4">
           <div className="md:hidden">
             {/* Mobile sub-tab picker */}
             <select

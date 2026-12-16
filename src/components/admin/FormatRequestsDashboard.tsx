@@ -203,7 +203,7 @@ export function FormatRequestsDashboard() {
                   onClick={() => void download(r)}
                   disabled={!r.file_name}
                   title={r.file_name ? 'Download the sample export' : 'No sample was attached'}
-                  className="p-1.5 text-gray-400 hover:text-[#059669] transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                  className="p-1.5 text-gray-400 hover:text-link transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                 >
                   <Download className="w-4 h-4" />
                 </button>

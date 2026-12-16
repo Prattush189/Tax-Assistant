@@ -20,7 +20,7 @@ export function AuthGuard({ children }: AuthGuardProps) {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-[#0E0C0A]">
+      <div className="min-h-screen flex items-center justify-center bg-canvas">
         <div className="flex flex-col items-center gap-4">
           <LoadingAnimation size="md" />
           <p className="text-gray-500 dark:text-gray-400 text-sm">Loading...</p>

@@ -68,7 +68,7 @@ export function LoadFromProfile({ onPick, label = 'Load from profile', compact }
         <ChevronDown className={cn(compact ? 'w-3 h-3' : 'w-3.5 h-3.5', 'opacity-60')} />
       </button>
       {open && (
-        <div className="absolute right-0 top-full mt-1 w-72 max-h-80 overflow-y-auto z-30 bg-white dark:bg-[#1a1714] border border-gray-200 dark:border-gray-800 rounded-xl shadow-lg p-1">
+        <div className="absolute right-0 top-full mt-1 w-72 max-h-80 overflow-y-auto z-30 bg-panel border border-gray-200 dark:border-gray-800 rounded-xl shadow-lg p-1">
           {loading && <p className="text-sm text-gray-400 px-3 py-3 text-center">Loading…</p>}
           {error && <p className="text-sm text-red-500 px-3 py-3 text-center">{error}</p>}
           {!loading && !error && profiles !== null && profiles.length === 0 && (

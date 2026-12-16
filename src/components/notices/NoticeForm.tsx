@@ -247,7 +247,7 @@ export function NoticeForm({ onGenerate, isGenerating, usage, letterhead, onLett
     }, noticeFile ?? undefined);
   };
 
-  const inputClass = "w-full px-3 py-2 text-sm bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-[#059669]/50 focus:border-[#059669] outline-none transition-all text-gray-800 dark:text-gray-200";
+  const inputClass = "w-full px-3 py-2 text-sm bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-link/50 focus:border-link outline-none transition-all text-gray-800 dark:text-gray-200";
   const labelClass = "block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1";
 
   return (
@@ -304,7 +304,7 @@ export function NoticeForm({ onGenerate, isGenerating, usage, letterhead, onLett
             "flex items-center gap-2 px-3 py-2.5 border-2 border-dashed rounded-lg transition-colors",
             isGenerating
               ? "border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/30 cursor-not-allowed opacity-60"
-              : "border-gray-200 dark:border-gray-700 cursor-pointer hover:border-[#059669]"
+              : "border-gray-200 dark:border-gray-700 cursor-pointer hover:border-link"
           )}>
             <Upload className="w-4 h-4 text-gray-400" />
             <span className="text-sm text-gray-500 dark:text-gray-400">
@@ -433,7 +433,7 @@ export function NoticeForm({ onGenerate, isGenerating, usage, letterhead, onLett
                   type="checkbox"
                   checked={letterhead.header.enabled}
                   onChange={e => updateHeader({ enabled: e.target.checked })}
-                  className="w-3.5 h-3.5 accent-[#059669]"
+                  className="w-3.5 h-3.5 accent-link"
                 />
                 <span className="text-[11px] text-gray-500">Enabled</span>
               </label>
@@ -488,7 +488,7 @@ export function NoticeForm({ onGenerate, isGenerating, usage, letterhead, onLett
                       <button
                         type="button"
                         onClick={() => headerImgRef.current?.click()}
-                        className="w-full flex items-center justify-center gap-2 px-3 py-2 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-lg hover:border-[#059669] transition-colors"
+                        className="w-full flex items-center justify-center gap-2 px-3 py-2 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-lg hover:border-link transition-colors"
                       >
                         <ImageIcon className="w-4 h-4 text-gray-400" />
                         <span className="text-xs text-gray-500">Upload logo (max 500KB)</span>
@@ -516,7 +516,7 @@ export function NoticeForm({ onGenerate, isGenerating, usage, letterhead, onLett
                   type="checkbox"
                   checked={letterhead.watermark.enabled}
                   onChange={e => updateWatermark({ enabled: e.target.checked })}
-                  className="w-3.5 h-3.5 accent-[#059669]"
+                  className="w-3.5 h-3.5 accent-link"
                 />
                 <span className="text-[11px] text-gray-500">Enabled</span>
               </label>
@@ -559,7 +559,7 @@ export function NoticeForm({ onGenerate, isGenerating, usage, letterhead, onLett
                       <button
                         type="button"
                         onClick={() => watermarkImgRef.current?.click()}
-                        className="w-full flex items-center justify-center gap-2 px-3 py-2 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-lg hover:border-[#059669] transition-colors"
+                        className="w-full flex items-center justify-center gap-2 px-3 py-2 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-lg hover:border-link transition-colors"
                       >
                         <ImageIcon className="w-4 h-4 text-gray-400" />
                         <span className="text-xs text-gray-500">Upload watermark (max 500KB)</span>
@@ -582,7 +582,7 @@ export function NoticeForm({ onGenerate, isGenerating, usage, letterhead, onLett
                     max="50"
                     value={letterhead.watermark.opacity}
                     onChange={e => updateWatermark({ opacity: Number(e.target.value) })}
-                    className="w-full accent-[#059669]"
+                    className="w-full accent-link"
                   />
                 </div>
               </>
@@ -616,7 +616,7 @@ export function NoticeForm({ onGenerate, isGenerating, usage, letterhead, onLett
       <button
         type="submit"
         disabled={isGenerating || (!keyPoints.trim() && !noticeFile)}
-        className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-[#059669] to-[#047857] hover:from-[#047857] hover:to-[#065F46] text-white font-medium rounded-xl shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-action hover:opacity-90 text-on-action font-medium rounded-xl shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {isGenerating ? (
           <>

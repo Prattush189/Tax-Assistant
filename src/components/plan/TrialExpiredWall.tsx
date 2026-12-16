@@ -24,8 +24,8 @@ const PLANS = [
     name: 'Pro',
     icon: Crown,
     yearly: 6000,
-    gradient: 'from-[#0D9668] to-[#0A7B55]',
-    shadow: 'shadow-[#0D9668]/30',
+    gradient: 'from-primary to-primary-dark',
+    shadow: 'shadow-primary/30',
     features: ['1,500 chats/month', '15 board resolutions/month', 'Salary optimizer', 'Tax planning PDF'],
   },
   {
@@ -66,7 +66,7 @@ export function TrialExpiredWall() {
         name: 'Smartbiz AI',
         description: `${planId === 'pro' ? 'Pro' : 'Enterprise'} · ₹${PLANS.find(p => p.id === planId)!.yearly.toLocaleString('en-IN')}/year · One-time payment`,
         prefill: { name: user?.name ?? '', email: user?.email ?? '' },
-        theme: { color: '#0D9668' },
+        theme: { color: '#1c4066' },
         modal: { ondismiss: () => setPaying(null) },
         handler: async (response: {
           razorpay_payment_id: string;
@@ -155,7 +155,7 @@ export function TrialExpiredWall() {
                 <ul className="space-y-1.5 mb-4 flex-1">
                   {plan.features.map((f, i) => (
                     <li key={i} className="flex items-center gap-2 text-xs text-gray-300">
-                      <div className="w-1.5 h-1.5 rounded-full bg-[#0D9668] shrink-0" />
+                      <div className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
                       {f}
                     </li>
                   ))}

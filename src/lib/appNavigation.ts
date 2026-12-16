@@ -3,6 +3,17 @@
 // wizard's upgrade link). The app has no URL router — views are App state —
 // so links like `/plan` or `#plan` just reloaded the current view.
 
+export const WORKSPACE_VIEWS = [
+  'home', 'chat', 'calculator', 'dashboard', 'admin', 'plan', 'notices', 'settings',
+  'itr', 'profile', 'board_resolutions', 'partnership_deeds', 'bank_statements',
+  'ledger_scrutiny', 'cma', 'tb_bs',
+] as const;
+export type ActiveView = typeof WORKSPACE_VIEWS[number];
+
+export function isWorkspaceView(view: string | null): view is ActiveView {
+  return WORKSPACE_VIEWS.some(item => item === view);
+}
+
 const EVENT = 'app:navigate';
 
 export function requestNavigate(view: string): void {

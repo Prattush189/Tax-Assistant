@@ -236,7 +236,7 @@ export function Toggle({
 
 export function Card({ title, children, action }: { title?: string; children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="bg-white dark:bg-[#1a1714] border border-gray-200 dark:border-gray-800 rounded-2xl p-5 space-y-4">
+    <div className="bg-panel border border-gray-200 dark:border-gray-800 rounded-2xl p-5 space-y-4">
       {(title || action) && (
         <div className="flex items-center justify-between">
           {title && <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">{title}</h3>}
@@ -265,7 +265,7 @@ export function Accordion({
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center justify-between gap-3 px-4 py-3 bg-white dark:bg-[#1a1714] hover:bg-gray-50 dark:hover:bg-gray-900/40 transition-colors text-left"
+        className="w-full flex items-center justify-between gap-3 px-4 py-3 bg-panel hover:bg-gray-50 dark:hover:bg-gray-900/40 transition-colors text-left"
       >
         <div className="min-w-0">
           <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{title}</p>

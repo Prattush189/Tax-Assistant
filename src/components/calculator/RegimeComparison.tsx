@@ -28,14 +28,14 @@ function RegimeCard({ label, result, isWinner, showOldOnlyFields, fy }: RegimeCa
       className={cn(
         'flex-1 rounded-xl border bg-white dark:bg-gray-800 p-4',
         isWinner
-          ? 'border-blue-300 dark:border-blue-600 ring-2 ring-blue-500'
+          ? 'border-rail-accent ring-2 ring-rail-accent'
           : 'border-gray-200 dark:border-gray-700',
       )}
     >
       <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 pb-2 border-b border-gray-100 dark:border-gray-700">
         {label}
         {isWinner && (
-          <span className="ml-2 text-xs bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 px-2 py-0.5 rounded-full">
+          <span className="ml-2 text-xs bg-banner text-banner-ink px-2 py-0.5 rounded-full">
             Better
           </span>
         )}
@@ -178,14 +178,14 @@ export function RegimeComparison({ oldResult, newResult, fy, taxpayerCategory = 
         <RegimeCard
           label="Old Regime"
           result={oldResult}
-          isWinner={betterRegime === 'old'}
+          isWinner={savings > 0 && betterRegime === 'old'}
           showOldOnlyFields={true}
           fy={fy}
         />
         <RegimeCard
           label="New Regime"
           result={newResult}
-          isWinner={betterRegime === 'new'}
+          isWinner={savings > 0 && betterRegime === 'new'}
           showOldOnlyFields={false}
           fy={fy}
         />
